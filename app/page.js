@@ -1,69 +1,76 @@
 import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <section className="hero">
+        <div className="container">
+          <div className="hero-content">
+            <p className="hero-eyebrow">ZAHIR · Premium Fragrances</p>
+            <h1>Scent that speaks before you do.</h1>
+            <p>
+              Discover ZAHIR, a curated collection of premium fragrances crafted for the discerning.
+              Authentic scents, delivered across Bangladesh.
+            </p>
+            <div className="hero-actions">
+              <Link href="/shop" className="btn btn-primary">Shop Now</Link>
+              <Link href="/about" className="btn btn-outline">Our Story</Link>
+            </div>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-title">
+            <h2>Bestsellers</h2>
+            <p>Our most loved fragrances, chosen by customers across Bangladesh.</p>
+          </div>
+          <div className="state">
+            <h3>Products coming soon</h3>
+            <p>Our collection is being prepared. Check back shortly.</p>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="section" style={{ background: "var(--color-bg-2)" }}>
+        <div className="container">
+          <div className="section-title">
+            <h2>Why ZAHIR</h2>
+            <p>Crafted with care, delivered with trust.</p>
+          </div>
+          <div className="feature-grid">
+            <div className="feature-card">
+              <h3>Authentic Quality</h3>
+              <p>Every fragrance is sourced and verified for authenticity before it reaches you.</p>
+            </div>
+            <div className="feature-card">
+              <h3>Cash on Delivery</h3>
+              <p>Pay when your order arrives. Safe, simple, and convenient across Bangladesh.</p>
+            </div>
+            <div className="feature-card">
+              <h3>Island-wide Delivery</h3>
+              <p>Reliable shipping to every district, with tracking updates at every step.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-title">
+            <h2>The ZAHIR Story</h2>
+            <p>A brand built on the belief that a fragrance is more than a scent — it is a memory.</p>
+          </div>
+          <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center", color: "var(--color-text-muted)" }}>
+            <p>
+              ZAHIR was founded with a single purpose: to bring premium, authentic fragrances to fragrance lovers
+              across Bangladesh. We curate each scent with care, ensuring quality, longevity, and value in every bottle.
+            </p>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
