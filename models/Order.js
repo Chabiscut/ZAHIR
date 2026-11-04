@@ -67,6 +67,5 @@ const OrderSchema = new mongoose.Schema(
 );
 
 OrderSchema.index({ user: 1, createdAt: -1 });
-OrderSchema.index({ orderNumber: 1 });
 
 export default mongoose.models.Order || mongoose.model("Order", OrderSchema);
