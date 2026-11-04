@@ -31,6 +31,7 @@ export async function GET(request) {
     const products = await Product.find(filter).sort(sortObj).lean();
     return NextResponse.json({ products });
   } catch (err) {
+    console.error("PRODUCTS GET ERROR:", err);
     return NextResponse.json({ error: "Failed to fetch products" }, { status: 500 });
   }
 }
