@@ -3,12 +3,19 @@ import { connectDB } from "@/lib/db";
 import Product from "@/models/Product";
 import Order from "@/models/Order";
 import { auth } from "@/auth";
+import { rateLimit } from "@/lib/rateLimit";
 
 const DELIVERY_CHARGE = 60;
 const FREE_DELIVERY_THRESHOLD = 3000;
 
 export async function POST(request) {
   try {
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const rl = rateLimit(`order:${ip}`, { limit: 5, windowMs: 60_000 });
+    if (!rl.allowed) {
+      return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+    }
+
     await connectDB();
     const body = await request.json();
     const session = await auth();

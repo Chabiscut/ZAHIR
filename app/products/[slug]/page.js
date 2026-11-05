@@ -5,6 +5,17 @@ import Product from "@/models/Product";
 import Link from "next/link";
 import AddToCart from "@/components/AddToCart";
 
+export async function generateMetadata({ params }) {
+  await connection();
+  await connectDB();
+  const { slug } = await params;
+  const product = await Product.findOne({ slug, published: true }).lean();
+  if (!product) return { title: "Product not found" };
+  return {
+    title: `${product.name} — ZAHIR`,
+    description: product.description || `Buy ${product.name} from ZAHIR.`,
+  };
+}
 export default async function ProductPage({ params }) {
   await connection();
   await connectDB();
