@@ -33,7 +33,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         return true;
       } catch (err) {
         console.error("signIn error:", err);
-        return false;
+        return true; // still allow sign-in even if DB fails
       }
     },
     async jwt({ token }) {
@@ -44,6 +44,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.userId = dbUser?._id?.toString() || null;
       } catch (err) {
         console.error("jwt error:", err);
+        token.role = "customer";
+        token.userId = null;
       }
       return token;
     },
