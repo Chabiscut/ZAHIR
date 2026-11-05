@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import Product from "@/models/Product";
 import Link from "next/link";
+import AddToCart from "@/components/AddToCart";
 
 export default async function ProductPage({ params }) {
   await connection();
@@ -49,7 +50,7 @@ export default async function ProductPage({ params }) {
 
           <div style={{ marginTop: 24 }}>
             <p style={{ marginBottom: 8 }}><strong>Stock:</strong> {product.stock > 0 ? `${product.stock} available` : "Out of stock"}</p>
-            <button className="btn btn-primary" disabled={product.stock <= 0}>Add to Cart (coming soon)</button>
+            <AddToCart product={product} />
           </div>
 
           <div style={{ marginTop: 32 }}>

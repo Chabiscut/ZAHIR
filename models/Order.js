@@ -29,7 +29,8 @@ const AddressSchema = new mongoose.Schema(
 
 const OrderSchema = new mongoose.Schema(
   {
-    orderNumber: { type: String, required: true, unique: true },
+    clientOrderId: { type: String, unique: true, sparse: true },
+  orderNumber: { type: String, required: true, unique: true },
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     guestEmail: { type: String },
     items: { type: [OrderItemSchema], required: true },
