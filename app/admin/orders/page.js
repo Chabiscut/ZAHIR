@@ -1,62 +1,110 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
+
+const filters = ["all", "pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+
+function formatCurrency(amount) {
+  return `৳${Number(amount || 0).toLocaleString("en-BD", { maximumFractionDigits: 0 })}`;
+}
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("/api/admin/orders").then((r) => r.json()).then((d) => {
-      setOrders(d.orders || []);
-      setLoading(false);
-    });
+    let active = true;
+    fetch("/api/admin/orders")
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Unable to load orders.");
+        if (active) setOrders(data.orders || []);
+      })
+      .catch((loadError) => {
+        if (active) setError(loadError.message || "Unable to load orders.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
   }, []);
 
-  const filtered = filter === "all" ? orders : orders.filter((o) => o.orderStatus === filter);
+  const filtered = filter === "all" ? orders : orders.filter((order) => order.orderStatus === filter);
 
-  if (loading) return <div className="state"><h3>Loading...</h3></div>;
+  if (loading) {
+    return <div className="admin-empty-state"><strong>Loading orders…</strong></div>;
+  }
 
   return (
-    <div>
-      <h1>Orders</h1>
-      <div style={{ margin: "16px 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {["all", "pending", "confirmed", "processing", "shipped", "delivered", "cancelled"].map((s) => (
-          <button key={s} className="btn btn-outline" onClick={() => setFilter(s)} style={{ padding: "6px 12px", fontSize: "0.8rem", background: filter === s ? "var(--color-text)" : undefined, color: filter === s ? "var(--color-bg)" : undefined }}>
-            {s}
+    <div className="admin-list-page">
+      <div className="admin-page-heading">
+        <div>
+          <span className="admin-eyebrow">FULFILMENT</span>
+          <h1>Orders</h1>
+          <span className="admin-list-count">{filtered.length} {filtered.length === 1 ? "order" : "orders"}{filter !== "all" ? ` · ${filter}` : " in your store"}</span>
+        </div>
+        <Link href="/admin/products" className="admin-button admin-button-quiet">Manage products <span aria-hidden="true">→</span></Link>
+      </div>
+
+      <div className="admin-filter-row" aria-label="Filter orders by status">
+        {filters.map((status) => (
+          <button
+            key={status}
+            className={`admin-filter-button${filter === status ? " is-active" : ""}`}
+            onClick={() => setFilter(status)}
+            aria-pressed={filter === status}
+          >
+            {status === "all" ? "All orders" : status}
           </button>
         ))}
       </div>
-      {filtered.length === 0 ? (
-        <div className="state"><h3>No orders</h3></div>
+
+      {error ? (
+        <div className="admin-panel admin-empty-state" role="alert">
+          <strong>Orders couldn&apos;t be loaded</strong>
+          <p>{error}</p>
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="admin-panel admin-empty-state">
+          <span className="admin-empty-mark" aria-hidden="true">✦</span>
+          <strong>{filter === "all" ? "No orders yet" : `No ${filter} orders`}</strong>
+          <p>New orders will appear here when customers check out.</p>
+        </div>
       ) : (
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr style={{ borderBottom: "1px solid var(--color-border)", textAlign: "left" }}>
-              <th style={{ padding: 8 }}>Order #</th>
-              <th style={{ padding: 8 }}>Customer</th>
-              <th style={{ padding: 8 }}>Total</th>
-              <th style={{ padding: 8 }}>Payment</th>
-              <th style={{ padding: 8 }}>Status</th>
-              <th style={{ padding: 8 }}>Date</th>
-              <th style={{ padding: 8 }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((o) => (
-              <tr key={o._id} style={{ borderBottom: "1px solid var(--color-border)" }}>
-                <td style={{ padding: 8 }}>{o.orderNumber}</td>
-                <td style={{ padding: 8 }}>{o.shippingAddress?.fullName}</td>
-                <td style={{ padding: 8 }}>৳{o.total}</td>
-                <td style={{ padding: 8 }}>{o.paymentStatus}</td>
-                <td style={{ padding: 8 }}>{o.orderStatus}</td>
-                <td style={{ padding: 8, fontSize: "0.85rem" }}>{new Date(o.createdAt).toLocaleDateString()}</td>
-                <td style={{ padding: 8 }}><Link href={`/admin/orders/${o._id}`}>View</Link></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="admin-panel admin-list-card">
+          <div className="admin-table-scroll">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th aria-label="Actions" />
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((order) => (
+                  <tr key={order._id}>
+                    <td><Link className="admin-order-number" href={`/admin/orders/${order._id}`}>{order.orderNumber}</Link></td>
+                    <td>{order.shippingAddress?.fullName || "Guest customer"}</td>
+                    <td className="admin-amount-cell">{formatCurrency(order.total)}</td>
+                    <td><span className={`admin-pill payment-${order.paymentStatus}`}>{order.paymentStatus}</span></td>
+                    <td><span className={`admin-pill status-pill-${order.orderStatus}`}>{order.orderStatus}</span></td>
+                    <td className="admin-muted-cell">{new Date(order.createdAt).toLocaleDateString("en-BD", { day: "2-digit", month: "short", year: "numeric" })}</td>
+                    <td><Link className="admin-action-link" href={`/admin/orders/${order._id}`}>Details <span aria-hidden="true">→</span></Link></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { ADMIN_ROLE_VALUES } from "@/lib/adminPermissions";
 
 const UserSchema = new mongoose.Schema(
   {
@@ -7,7 +8,7 @@ const UserSchema = new mongoose.Schema(
     image: { type: String },
     provider: { type: String, default: "google" },
     providerId: { type: String },
-    role: { type: String, enum: ["customer", "admin"], default: "customer" },
+    role: { type: String, enum: ["customer", ...ADMIN_ROLE_VALUES], default: "customer" },
   },
   { timestamps: true }
 );

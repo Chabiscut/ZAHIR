@@ -2,13 +2,15 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
-import { requireAdmin } from "@/lib/adminAuth";
+import { auth } from "@/auth";
+import { requirePermission } from "@/lib/adminAuth";
+import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/adminPermissions";
 
 const VALID_STATUSES = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 
 export async function GET(request, { params }) {
-  const admin = await requireAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  const authorization = await requirePermission(ADMIN_PERMISSIONS.ORDERS_READ);
+  if (authorization.response) return authorization.response;
 
   try {
     await connectDB();
@@ -23,24 +25,51 @@ export async function GET(request, { params }) {
 }
 
 export async function PUT(request, { params }) {
-  const admin = await requireAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  const session = await auth();
+  if (!session?.user) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
 
   try {
-    await connectDB();
     const { id } = await params;
     const body = await request.json();
+    const updatesOrder = Object.hasOwn(body, "orderStatus");
+    const updatesPayment = Object.hasOwn(body, "paymentStatus") || Object.hasOwn(body, "paymentReference");
+    if (!updatesOrder && !updatesPayment) {
+      return NextResponse.json({ error: "No supported order updates provided" }, { status: 400 });
+    }
+    if (updatesOrder && !hasAdminPermission(session.user.role, ADMIN_PERMISSIONS.ORDERS_UPDATE)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (updatesPayment && !hasAdminPermission(session.user.role, ADMIN_PERMISSIONS.PAYMENTS_VERIFY)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (
+      body.paymentStatus === "refunded" &&
+      !hasAdminPermission(session.user.role, ADMIN_PERMISSIONS.PAYMENTS_REFUND)
+    ) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (updatesOrder && !VALID_STATUSES.includes(body.orderStatus)) {
+      return NextResponse.json({ error: "Invalid order status" }, { status: 400 });
+    }
+    if (body.paymentStatus && !["pending", "paid", "failed", "refunded"].includes(body.paymentStatus)) {
+      return NextResponse.json({ error: "Invalid payment status" }, { status: 400 });
+    }
+    await connectDB();
     const order = await Order.findById(id);
     if (!order) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     // Payment status update
-    if (body.paymentStatus && ["pending", "paid", "failed", "refunded"].includes(body.paymentStatus)) {
-      order.paymentStatus = body.paymentStatus;
+    if (updatesPayment) {
+      if (body.paymentStatus) {
+        order.paymentStatus = body.paymentStatus;
+      }
       if (body.paymentReference) order.paymentReference = body.paymentReference;
     }
 
     // Order status update with controlled transitions + stock restore on cancel
-    if (body.orderStatus && VALID_STATUSES.includes(body.orderStatus)) {
+    if (updatesOrder) {
       if (body.orderStatus === "cancelled" && order.orderStatus !== "cancelled") {
         // restore stock
         for (const item of order.items) {

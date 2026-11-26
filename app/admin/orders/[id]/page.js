@@ -1,8 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/adminPermissions";
 
 export default function AdminOrderDetailPage() {
+  const { data: session } = useSession();
+  const canUpdateOrder = hasAdminPermission(session?.user?.role, ADMIN_PERMISSIONS.ORDERS_UPDATE);
+  const canVerifyPayment = hasAdminPermission(session?.user?.role, ADMIN_PERMISSIONS.PAYMENTS_VERIFY);
   const params = useParams();
   const id = params.id;
   const router = useRouter();
@@ -27,10 +32,16 @@ export default function AdminOrderDetailPage() {
   async function save() {
     setSaving(true);
     setError("");
+    const updates = {};
+    if (canUpdateOrder) updates.orderStatus = status;
+    if (canVerifyPayment) {
+      updates.paymentStatus = paymentStatus;
+      updates.paymentReference = paymentReference;
+    }
     const res = await fetch(`/api/admin/orders/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderStatus: status, paymentStatus, paymentReference }),
+      body: JSON.stringify(updates),
     });
     const data = await res.json();
     if (!res.ok) { setError(data.error || "Failed"); setSaving(false); return; }
@@ -56,89 +67,109 @@ export default function AdminOrderDetailPage() {
   if (!order) return <div className="state"><h3>Order not found</h3></div>;
 
   return (
-    <div>
-      <button onClick={() => router.back()} className="btn btn-outline" style={{ marginBottom: 16 }}>← Back</button>
-      <h1>Order {order.orderNumber}</h1>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginTop: 24 }}>
-        <div style={{ border: "1px solid var(--color-border)", borderRadius: 8, padding: 16 }}>
-          <h3>Customer</h3>
-          <p>{order.shippingAddress?.fullName}</p>
-          <p>{order.shippingAddress?.phone}</p>
-          <p>{order.shippingAddress?.address}</p>
-          <p>{order.shippingAddress?.district} {order.shippingAddress?.city}</p>
-          {order.shippingAddress?.notes && <p>Notes: {order.shippingAddress.notes}</p>}
-          {order.guestEmail && <p>Email: {order.guestEmail}</p>}
+    <div className="admin-list-page">
+      <div className="admin-page-heading">
+        <div>
+          <span className="admin-eyebrow">ORDER DETAILS</span>
+          <h1>{order.orderNumber}</h1>
+          <p>Placed {new Date(order.createdAt).toLocaleDateString("en-BD", { day: "2-digit", month: "long", year: "numeric" })}</p>
         </div>
-        <div style={{ border: "1px solid var(--color-border)", borderRadius: 8, padding: 16 }}>
-          <h3>Update</h3>
-          <div className="form-group">
+        <button onClick={() => router.back()} className="admin-button admin-button-quiet" type="button">← Back to orders</button>
+      </div>
+      <div className="admin-detail-grid">
+        <section className="admin-panel admin-detail-panel">
+          <div className="admin-panel-heading">
+            <div><span className="admin-eyebrow">DELIVERY</span><h2>Customer &amp; address</h2></div>
+          </div>
+          <div className="admin-customer-details">
+            <strong>{order.shippingAddress?.fullName || "Guest customer"}</strong>
+            {order.shippingAddress?.phone && <p>{order.shippingAddress.phone}</p>}
+            {order.guestEmail && <p>{order.guestEmail}</p>}
+            {order.shippingAddress?.address && <p>{order.shippingAddress.address}</p>}
+            <p>{[order.shippingAddress?.district, order.shippingAddress?.city].filter(Boolean).join(", ")}</p>
+            {order.shippingAddress?.notes && <p className="admin-customer-note">Note: {order.shippingAddress.notes}</p>}
+          </div>
+        </section>
+        <section className="admin-panel admin-detail-panel">
+          <div className="admin-panel-heading">
+            <div><span className="admin-eyebrow">ORDER MANAGEMENT</span><h2>Update status</h2></div>
+          </div>
+          {canUpdateOrder && <div className="form-group">
             <label>Order Status</label>
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
               {["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"].map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>
-          </div>
-          <div className="form-group">
-            <label>Payment Status</label>
-            <select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}>
-              {["pending", "paid", "failed", "refunded"].map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-          </div>
-          <div className="form-group">
-            <label>Payment Reference</label>
-            <input value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} />
-          </div>
-          {error && <p style={{ color: "var(--color-danger)", marginBottom: 8 }}>{error}</p>}
-          <div style={{ display: "flex", gap: 8 }}>
-            <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? "Saving..." : "Save"}</button>
-            {order.orderStatus !== "cancelled" && (
-              <button className="btn btn-outline" onClick={cancel} disabled={saving} style={{ color: "var(--color-danger)" }}>Cancel Order</button>
+          </div>}
+          {canVerifyPayment && <>
+            <div className="form-group">
+              <label>Payment Status</label>
+              <select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}>
+                {["pending", "paid", "failed", "refunded"].map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-group">
+              <label>Payment Reference</label>
+              <input value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} />
+            </div>
+          </>}
+          {error && <p className="admin-inline-error" role="alert">{error}</p>}
+          {(canUpdateOrder || canVerifyPayment) && <div className="admin-form-actions">
+            <button className="admin-button admin-button-primary" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save updates"}</button>
+            {canUpdateOrder && order.orderStatus !== "cancelled" && (
+              <button className="admin-button admin-button-danger" onClick={cancel} disabled={saving}>Cancel order</button>
             )}
-          </div>
+          </div>}
+        </section>
+      </div>
+
+      <section className="admin-panel admin-list-card admin-order-items">
+        <div className="admin-panel-heading">
+          <div><span className="admin-eyebrow">FULFILMENT</span><h2>Items ({order.items.length})</h2></div>
         </div>
-      </div>
+        <div className="admin-table-scroll">
+          <table className="admin-table">
+            <thead>
+              <tr><th>Product</th><th>Size</th><th>Qty</th><th>Unit price</th><th className="align-right">Subtotal</th></tr>
+            </thead>
+            <tbody>
+              {order.items.map((item, index) => (
+                <tr key={index}>
+                  <td className="admin-product-name">{item.productSnapshot?.name}</td>
+                  <td>{item.variantSize || "—"}</td>
+                  <td>{item.quantity}</td>
+                  <td>৳{item.unitPrice}</td>
+                  <td className="align-right admin-amount-cell">৳{item.unitPrice * item.quantity}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="admin-order-total">
+          <p><span>Subtotal</span><strong>৳{order.subtotal}</strong></p>
+          <p><span>Delivery</span><strong>৳{order.deliveryCharge}</strong></p>
+          <p className="admin-order-grand-total"><span>Total</span><strong>৳{order.total}</strong></p>
+        </div>
+      </section>
 
-      <h2 style={{ marginTop: 32 }}>Items</h2>
-      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12 }}>
-        <thead>
-          <tr style={{ borderBottom: "1px solid var(--color-border)", textAlign: "left" }}>
-            <th style={{ padding: 8 }}>Product</th>
-            <th style={{ padding: 8 }}>Size</th>
-            <th style={{ padding: 8 }}>Qty</th>
-            <th style={{ padding: 8 }}>Unit Price</th>
-            <th style={{ padding: 8 }}>Subtotal</th>
-          </tr>
-        </thead>
-        <tbody>
-          {order.items.map((it, idx) => (
-            <tr key={idx} style={{ borderBottom: "1px solid var(--color-border)" }}>
-              <td style={{ padding: 8 }}>{it.productSnapshot?.name}</td>
-              <td style={{ padding: 8 }}>{it.variantSize || "-"}</td>
-              <td style={{ padding: 8 }}>{it.quantity}</td>
-              <td style={{ padding: 8 }}>৳{it.unitPrice}</td>
-              <td style={{ padding: 8 }}>৳{it.unitPrice * it.quantity}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div style={{ marginTop: 16, textAlign: "right" }}>
-        <p>Subtotal: ৳{order.subtotal}</p>
-        <p>Delivery: ৳{order.deliveryCharge}</p>
-        <p style={{ fontWeight: 600, fontSize: "1.2rem" }}>Total: ৳{order.total}</p>
-      </div>
-
-      <h3 style={{ marginTop: 24 }}>Status History</h3>
-      <ul style={{ marginTop: 8 }}>
-        {(order.statusHistory || []).map((h, i) => (
-          <li key={i} style={{ fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
-            {h.status} — {new Date(h.at).toLocaleString()} {h.note && `(${h.note})`}
-          </li>
-        ))}
-      </ul>
+      <section className="admin-panel admin-history-panel">
+        <div className="admin-panel-heading">
+          <div><span className="admin-eyebrow">ACTIVITY</span><h2>Status history</h2></div>
+        </div>
+        {(order.statusHistory || []).length ? (
+          <ol className="admin-history-list">
+            {order.statusHistory.map((entry, index) => (
+              <li key={`${entry.status}-${entry.at}-${index}`}>
+                <span className={`admin-status-dot status-${entry.status}`} />
+                <div><strong>{entry.status}</strong><small>{new Date(entry.at).toLocaleString("en-BD")}{entry.note && ` · ${entry.note}`}</small></div>
+              </li>
+            ))}
+          </ol>
+        ) : <p className="admin-history-empty">No status changes recorded.</p>}
+      </section>
     </div>
   );
 }
-

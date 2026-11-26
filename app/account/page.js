@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import Order from "@/models/Order";
 import User from "@/models/User";
+import SignOutButton from "@/components/SignOutButton";
 
 export default async function AccountPage() {
   const session = await auth();
@@ -15,10 +16,25 @@ export default async function AccountPage() {
   return (
     <div className="container section">
       <h1>My Account</h1>
-      <div style={{ marginTop: 16, marginBottom: 32 }}>
-        <p><strong>Name:</strong> {session.user.name}</p>
-        <p><strong>Email:</strong> {session.user.email}</p>
-        <p><strong>Role:</strong> {session.user.role}</p>
+      <div className="account-profile">
+        {session.user.image ? (
+          <img
+            className="account-profile-image"
+            src={session.user.image}
+            alt={`${session.user.name || "Your"} profile`}
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <div className="account-profile-image account-profile-fallback" aria-hidden="true">
+            {(session.user.name || session.user.email || "U").slice(0, 1).toUpperCase()}
+          </div>
+        )}
+        <div className="account-profile-details">
+          <h2>{session.user.name || "ZAHIR customer"}</h2>
+          <p>{session.user.email}</p>
+          <p><strong>Account type:</strong> {session.user.role}</p>
+        </div>
+        <SignOutButton />
       </div>
       <h2>Order History</h2>
       {orders.length === 0 ? (

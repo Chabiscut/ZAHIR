@@ -29,6 +29,9 @@ const ProductSchema = new mongoose.Schema(
     compareAtPrice: { type: Number, min: 0 },
     currency: { type: String, default: "BDT" },
     category: { type: String, default: "Perfume" },
+    brand: { type: String, default: "", trim: true },
+    gender: { type: String, enum: ["", "Men", "Women", "Unisex", "Kids"], default: "" },
+    season: { type: [String], default: [] },
     collection: { type: String, default: "all" },
     fragranceFamily: { type: String, default: "" },
     topNotes: { type: [String], default: [] },
@@ -45,6 +48,7 @@ const ProductSchema = new mongoose.Schema(
 );
 
 ProductSchema.index({ published: 1, collection: 1 });
+ProductSchema.index({ published: 1, category: 1, brand: 1, price: 1 });
 ProductSchema.index({ name: "text", description: "text" });
 
 export default mongoose.models.Product || mongoose.model("Product", ProductSchema);

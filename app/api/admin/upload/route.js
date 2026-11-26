@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/adminAuth";
+import { requireAnyPermission } from "@/lib/adminAuth";
+import { ADMIN_PERMISSIONS } from "@/lib/adminPermissions";
 import cloudinary from "@/lib/cloudinary";
 
 export async function POST(request) {
-  const admin = await requireAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  const authorization = await requireAnyPermission([
+    ADMIN_PERMISSIONS.PRODUCTS_CREATE,
+    ADMIN_PERMISSIONS.PRODUCTS_UPDATE,
+  ]);
+  if (authorization.response) return authorization.response;
 
   try {
     const { image, folder } = await request.json();

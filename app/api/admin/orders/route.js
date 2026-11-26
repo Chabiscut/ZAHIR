@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Order from "@/models/Order";
-import { requireAdmin } from "@/lib/adminAuth";
+import { requirePermission } from "@/lib/adminAuth";
+import { ADMIN_PERMISSIONS } from "@/lib/adminPermissions";
 
 export async function GET() {
-  const admin = await requireAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  const authorization = await requirePermission(ADMIN_PERMISSIONS.ORDERS_READ);
+  if (authorization.response) return authorization.response;
 
   try {
     await connectDB();

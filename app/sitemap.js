@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import Product from "@/models/Product";
+import { productUrl } from "@/lib/productUrl";
 
 export default async function sitemap() {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -12,9 +13,9 @@ export default async function sitemap() {
 
   try {
     await connectDB();
-    const products = await Product.find({ published: true }).select("slug updatedAt").lean();
+    const products = await Product.find({ published: true }).select("name updatedAt").lean();
     const productUrls = products.map((p) => ({
-      url: `${base}/products/${p.slug}`,
+      url: `${base}${productUrl(p)}`,
       lastModified: p.updatedAt || new Date(),
       changeFrequency: "weekly",
       priority: 0.8,

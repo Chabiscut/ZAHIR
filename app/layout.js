@@ -2,7 +2,9 @@ import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AuthSessionProvider from "@/components/AuthSessionProvider";
 import { CartProvider } from "@/contexts/CartContext";
+import { WishlistProvider } from "@/contexts/WishlistContext";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -22,16 +24,18 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${playfair.variable} ${inter.variable}`}>
       <body>
-        <CartProvider>
-          <Navbar />
-          <main style={{ flex: 1 }}>{children}</main>
-          <Footer />
-        </CartProvider>
+        <AuthSessionProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <Navbar />
+              <main style={{ flex: 1 }}>{children}</main>
+              <Footer />
+            </WishlistProvider>
+          </CartProvider>
+        </AuthSessionProvider>
       </body>
     </html>
   );
 }
-
-

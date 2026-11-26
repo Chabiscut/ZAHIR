@@ -10,25 +10,36 @@ export function CartProvider({ children }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw));
-    } catch {}
-    setLoaded(true);
+    const timer = window.setTimeout(() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) setItems(JSON.parse(raw));
+      } catch {}
+      setLoaded(true);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     if (loaded) localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, loaded]);
 
-  const addItem = useCallback((product, variantSize = null, quantity = 1) => {
+  const addItem = useCallback((product, variantSize = null, quantity = 1, selectedVariant = null) => {
+    const price = selectedVariant?.price ?? product.price;
+    const stock = selectedVariant?.stock ?? product.stock ?? 0;
     setItems((prev) => {
       const idx = prev.findIndex(
         (i) => i.productId === product._id && (i.variantSize || null) === (variantSize || null)
       );
       if (idx >= 0) {
         const copy = [...prev];
-        copy[idx] = { ...copy[idx], quantity: copy[idx].quantity + quantity };
+        copy[idx] = {
+          ...copy[idx],
+          price,
+          stock,
+          quantity: Math.min(stock, copy[idx].quantity + quantity),
+        };
         return copy;
       }
       return [
@@ -38,10 +49,10 @@ export function CartProvider({ children }) {
           slug: product.slug,
           name: product.name,
           image: product.images?.[0]?.url || null,
-          price: product.price,
+          price,
           variantSize,
           quantity,
-          stock: product.stock || 0,
+          stock,
         },
       ];
     });
@@ -52,7 +63,12 @@ export function CartProvider({ children }) {
       prev
         .map((i) =>
           i.productId === productId && (i.variantSize || null) === (variantSize || null)
-            ? { ...i, quantity: Math.max(1, quantity) }
+            ? {
+                ...i,
+                quantity: i.stock > 0
+                  ? Math.min(i.stock, Math.max(1, quantity))
+                  : Math.max(1, quantity),
+              }
             : i
         )
     );
