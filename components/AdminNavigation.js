@@ -8,8 +8,10 @@ const navigation = [
   { href: "/admin", label: "Overview", icon: "overview", permission: ADMIN_PERMISSIONS.DASHBOARD_READ },
   { href: "/admin/orders", label: "Orders", icon: "orders", permission: ADMIN_PERMISSIONS.ORDERS_READ },
   { href: "/admin/products", label: "Products", icon: "products", permission: ADMIN_PERMISSIONS.PRODUCTS_READ },
+  { href: "/admin/coupons", label: "Coupons", icon: "coupons", permission: ADMIN_PERMISSIONS.COUPONS_READ },
   { href: "/admin/moderators", label: "Moderators", icon: "moderators", permission: ADMIN_PERMISSIONS.MODERATORS_MANAGE },
   { href: "/admin/approvals", label: "Approvals", icon: "approvals", permission: ADMIN_PERMISSIONS.PRODUCT_APPROVALS_REVIEW },
+  { href: "/admin/reviews", label: "Reviews", icon: "reviews", permission: ADMIN_PERMISSIONS.REVIEWS_MODERATE },
 ];
 
 function NavigationIcon({ name }) {
@@ -34,6 +36,12 @@ function NavigationIcon({ name }) {
   }
   if (name === "approvals") {
     return <svg {...common}><path d="m3 10 4.25 4.25L17 4.5" /><path d="M17 10v5.5A1.5 1.5 0 0 1 15.5 17h-11A1.5 1.5 0 0 1 3 15.5v-11A1.5 1.5 0 0 1 4.5 3H13" /></svg>;
+  }
+  if (name === "reviews") {
+    return <svg {...common}><path d="m10 2.5 2.3 4.65 5.13.75-3.72 3.63.88 5.12L10 14.23l-4.59 2.42.88-5.12L2.57 7.9l5.13-.75L10 2.5Z" /></svg>;
+  }
+  if (name === "coupons") {
+    return <svg {...common}><path d="M3 5.5h14v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4v-3Z" /><path d="M10 6.5v2m0 3v2" /></svg>;
   }
   return <svg {...common}><path d="M7 2.5h6v3l2.5 2.25v8.5a1.75 1.75 0 0 1-1.75 1.75h-7.5A1.75 1.75 0 0 1 4.5 16.25v-8.5L7 5.5z" /><path d="M7 5.5h6M4.5 9h11" /></svg>;
 }

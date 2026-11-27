@@ -9,6 +9,7 @@ const UserSchema = new mongoose.Schema(
     provider: { type: String, default: "google" },
     providerId: { type: String },
     role: { type: String, enum: ["customer", ...ADMIN_ROLE_VALUES], default: "customer" },
+    wishlist: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }], default: [] },
   },
   { timestamps: true }
 );

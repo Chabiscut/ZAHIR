@@ -7,12 +7,14 @@ import {
   getProductCategories,
   getProductAvailableStock,
   getProductGender,
+  getProductNotes,
   getProductSizes,
+  matchesProductNote,
   normalizeCatalogValue,
   uniqueSorted,
 } from "@/lib/storefrontTaxonomy";
 
-const PRODUCT_FIELDS = "name slug price compareAtPrice images fragranceFamily category brand gender season stock collection variants createdAt";
+const PRODUCT_FIELDS = "name slug price compareAtPrice images fragranceFamily topNotes middleNotes baseNotes concentration category brand gender season stock collection variants createdAt";
 
 function matchesValue(values, selected) {
   if (!selected) return true;
@@ -23,7 +25,7 @@ function matchesValue(values, selected) {
 function matchesQuery(product, query) {
   if (!query) return true;
   const normalizedQuery = normalizeCatalogValue(query);
-  return normalizeCatalogValue(`${product.name} ${product.slug} ${getProductBrand(product)} ${product.fragranceFamily || ""}`).includes(normalizedQuery);
+  return normalizeCatalogValue(`${product.name} ${product.slug} ${getProductBrand(product)} ${product.fragranceFamily || ""} ${product.concentration || ""} ${getProductNotes(product).join(" ")}`).includes(normalizedQuery);
 }
 
 export async function GET(request) {
@@ -37,6 +39,13 @@ export async function GET(request) {
     const gender = searchParams.get("gender");
     const size = searchParams.get("size");
     const season = searchParams.get("season");
+    const fragranceFamily = searchParams.get("fragranceFamily");
+    const concentration = searchParams.get("concentration");
+    const note = searchParams.get("note") || "";
+    const slugsParam = searchParams.get("slugs");
+    const slugs = slugsParam
+      ? [...new Set(slugsParam.split(",").map((slug) => slug.trim()).filter(Boolean))].slice(0, 6)
+      : null;
     const sort = searchParams.get("sort") || "newest";
     const minPriceParam = searchParams.get("minPrice");
     const maxPriceParam = searchParams.get("maxPrice");
@@ -61,6 +70,8 @@ export async function GET(request) {
       genders: uniqueSorted(allProducts.map(getProductGender)),
       sizes: uniqueSorted(allProducts.flatMap(getProductSizes)),
       seasons: uniqueSorted(allProducts.flatMap((product) => product.season || [])),
+      fragranceFamilies: uniqueSorted(allProducts.map((product) => product.fragranceFamily)),
+      concentrations: uniqueSorted(allProducts.map((product) => product.concentration)),
     };
 
     let filtered = allProducts.filter((product) => (
@@ -71,6 +82,10 @@ export async function GET(request) {
       && matchesValue([getProductGender(product)], gender)
       && matchesValue(getProductSizes(product), size)
       && matchesValue(product.season || [], season)
+      && matchesValue([product.fragranceFamily || ""], fragranceFamily)
+      && matchesValue([product.concentration || ""], concentration)
+      && matchesProductNote(product, note)
+      && (!slugs || slugs.includes(product.slug))
       && (minPrice === null || product.price >= minPrice)
       && (maxPrice === null || product.price <= maxPrice)
       && (searchParams.get("available") !== "true" || getProductAvailableStock(product) > 0)

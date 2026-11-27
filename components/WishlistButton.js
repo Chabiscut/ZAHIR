@@ -3,7 +3,7 @@
 import { useWishlist } from "@/contexts/WishlistContext";
 
 export default function WishlistButton({ product, className = "" }) {
-  const { isSaved, toggle } = useWishlist();
+  const { isSaved, toggle, loaded } = useWishlist();
   const saved = isSaved(product._id);
 
   return (
@@ -12,6 +12,7 @@ export default function WishlistButton({ product, className = "" }) {
       className={`wishlist-button${saved ? " is-saved" : ""}${className ? ` ${className}` : ""}`}
       aria-label={saved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
       aria-pressed={saved}
+      disabled={!loaded}
       onClick={() => toggle(product)}
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">

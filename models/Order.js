@@ -27,6 +27,15 @@ const AddressSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const CouponSnapshotSchema = new mongoose.Schema(
+  {
+    code: { type: String, required: true },
+    type: { type: String, enum: ["percent", "fixed"], required: true },
+    value: { type: Number, required: true },
+  },
+  { _id: false }
+);
+
 const OrderSchema = new mongoose.Schema(
   {
     clientOrderId: { type: String, unique: true, sparse: true },
@@ -37,6 +46,7 @@ const OrderSchema = new mongoose.Schema(
     subtotal: { type: Number, required: true, min: 0 },
     deliveryCharge: { type: Number, default: 0, min: 0 },
     discount: { type: Number, default: 0, min: 0 },
+    coupon: { type: CouponSnapshotSchema, default: undefined },
     total: { type: Number, required: true, min: 0 },
     currency: { type: String, default: "BDT" },
     shippingAddress: { type: AddressSchema, required: true },
@@ -51,6 +61,8 @@ const OrderSchema = new mongoose.Schema(
       default: "pending",
     },
     paymentReference: { type: String },
+    paymentReferenceSubmittedAt: { type: Date },
+    paymentSubmissionTokenHash: { type: String, select: false },
     orderStatus: {
       type: String,
       enum: ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"],

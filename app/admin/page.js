@@ -2,6 +2,12 @@ import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import Product from "@/models/Product";
 import Order from "@/models/Order";
+import {
+  getProductAvailableStock,
+  getProductLowStockVariants,
+  hasLowStockInventory,
+  LOW_STOCK_THRESHOLD,
+} from "@/lib/storefrontTaxonomy";
 
 const orderStatuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 
@@ -24,11 +30,11 @@ export default async function AdminDashboard() {
   const chartStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
   const chartEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
 
-  const [productCount, orderCount, lowStock, sales, monthlySales, statusCounts, recentOrders] =
+  const [productCount, orderCount, inventoryProducts, sales, monthlySales, statusCounts, recentOrders] =
     await Promise.all([
       Product.countDocuments(),
       Order.countDocuments(),
-      Product.countDocuments({ stock: { $lte: 5 }, published: true }),
+      Product.find({ published: true }).select("name stock variants").lean(),
       Order.aggregate([
         { $match: { paymentStatus: "paid" } },
         { $group: { _id: null, total: { $sum: "$total" } } },
@@ -58,6 +64,11 @@ export default async function AdminDashboard() {
         .lean(),
     ]);
 
+  const lowStockProducts = inventoryProducts
+    .filter(hasLowStockInventory)
+    .map((product) => ({ ...product, availableStock: getProductAvailableStock(product) }))
+    .sort((a, b) => a.availableStock - b.availableStock);
+  const lowStock = lowStockProducts.length;
   const statusTotals = Object.fromEntries(statusCounts.map(({ _id, count }) => [_id, count]));
   const salesByMonth = new Map(
     monthlySales.map(({ _id, total }) => [`${_id.year}-${_id.month}`, total])
@@ -179,6 +190,45 @@ export default async function AdminDashboard() {
             ))}
           </div>
         </article>
+      </section>
+
+      <section className="admin-panel admin-inventory-panel">
+        <div className="admin-panel-heading">
+          <div>
+            <span className="admin-eyebrow">INVENTORY ALERT</span>
+            <h2>Stock at or below {LOW_STOCK_THRESHOLD} units</h2>
+          </div>
+          <Link href="/admin/products" className="admin-text-link">Manage products <span aria-hidden="true">→</span></Link>
+        </div>
+        {lowStockProducts.length ? (
+          <div className="admin-inventory-list">
+            {lowStockProducts.slice(0, 6).map((product) => {
+              const lowStockVariants = getProductLowStockVariants(product);
+              const inventoryDetail = product.variants?.length
+                ? lowStockVariants.map((variant) => `${variant.size}: ${Math.max(0, Number(variant.stock) || 0)}`).join(" · ")
+                : `${product.availableStock} units available`;
+              const attentionLabel = product.variants?.length
+                ? `${lowStockVariants.length} low-stock size${lowStockVariants.length === 1 ? "" : "s"}`
+                : product.availableStock === 0 ? "Out of stock" : `${product.availableStock} left`;
+
+              return (
+                <Link className="admin-inventory-item" href={`/admin/products/${product._id}/edit`} key={product._id.toString()}>
+                  <span className="admin-inventory-copy">
+                    <strong>{product.name}</strong>
+                    <small>{inventoryDetail}</small>
+                  </span>
+                  <span className={`admin-inventory-badge${product.availableStock === 0 ? " is-out" : ""}`}>{attentionLabel}</span>
+                  <span className="admin-inventory-action">Update <span aria-hidden="true">→</span></span>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="admin-inventory-empty">
+            <strong>No stock alerts</strong>
+            <p>Every published product has more than {LOW_STOCK_THRESHOLD} units in stock for each available size.</p>
+          </div>
+        )}
       </section>
 
       <section className="admin-panel admin-recent-panel">

@@ -11,7 +11,7 @@ function price(value) {
 }
 
 export default function WishlistPage() {
-  const { items, remove, loaded } = useWishlist();
+  const { items, remove, loaded, error, accountSynced } = useWishlist();
 
   if (!loaded) {
     return <div className="container section"><div className="state"><h3>Loading your saved fragrances…</h3></div></div>;
@@ -22,9 +22,21 @@ export default function WishlistPage() {
       <div className="section-title store-shop-heading">
         <span className="store-eyebrow">Saved for later</span>
         <h1>Your wishlist</h1>
-        <p>{items.length ? `${items.length} fragrance${items.length === 1 ? "" : "s"} you love.` : "Keep the fragrances you love close at hand."}</p>
+        <p>{error
+          ? error
+          : items.length
+            ? `${items.length} fragrance${items.length === 1 ? "" : "s"} you love.${accountSynced ? " Synced to your account." : ""}`
+            : accountSynced
+              ? "Keep the fragrances you love close at hand. Your wishlist is synced to your account."
+              : "Keep the fragrances you love close at hand."}</p>
       </div>
-      {items.length ? (
+      {error ? (
+        <div className="store-shop-state state">
+          <h3>Your wishlist could not be loaded</h3>
+          <p>Refresh the page to retry. Your saved fragrances have not been removed.</p>
+          <button type="button" className="store-button" onClick={() => window.location.reload()}>Retry</button>
+        </div>
+      ) : items.length ? (
         <div className="store-shop-products">
           {items.map((product) => (
             <article className="store-shop-card" key={product._id}>

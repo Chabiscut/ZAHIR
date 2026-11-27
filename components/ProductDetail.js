@@ -4,28 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import AddToCart from "@/components/AddToCart";
+import ProductReviews from "@/components/ProductReviews";
+import ProductRecommendationCard from "@/components/ProductRecommendationCard";
+import RecentlyViewedProducts from "@/components/RecentlyViewedProducts";
 import WishlistButton from "@/components/WishlistButton";
-import { productUrl } from "@/lib/productUrl";
+import { LOW_STOCK_THRESHOLD } from "@/lib/storefrontTaxonomy";
 
 function formatPrice(price) {
   return Number(price || 0).toLocaleString("en-BD", { maximumFractionDigits: 0 });
-}
-
-function ProductTile({ product }) {
-  const image = product.images?.[0];
-
-  return (
-    <Link href={productUrl(product)} className="pdp-related-card">
-      <div className="pdp-related-image">
-        {image ? (
-          <Image src={image.url} alt={image.alt || product.name} fill sizes="(max-width: 600px) 48vw, 220px" unoptimized />
-        ) : <span>No image</span>}
-      </div>
-      <span className="pdp-related-family">{product.fragranceFamily || product.category}</span>
-      <strong>{product.name}</strong>
-      <span className="pdp-related-price">৳{formatPrice(product.price)}</span>
-    </Link>
-  );
 }
 
 export default function ProductDetail({ product, relatedProducts }) {
@@ -40,6 +26,11 @@ export default function ProductDetail({ product, relatedProducts }) {
   const availableStock = selectedVariant?.stock ?? product.stock;
   const activeImage = images[selectedImage];
   const inStock = availableStock > 0;
+  const stockMessage = !inStock
+    ? "Currently out of stock"
+    : availableStock <= LOW_STOCK_THRESHOLD
+      ? `Only ${availableStock} left — ready to ship`
+      : "In stock — ready to ship";
   const notes = [
     { title: "Top notes", detail: product.topNotes },
     { title: "Heart notes", detail: product.middleNotes },
@@ -115,8 +106,8 @@ export default function ProductDetail({ product, relatedProducts }) {
                 </>
               )}
             </div>
-            <p className={`pdp-stock${inStock ? "" : " is-out"}`}>
-              <span aria-hidden="true" />{inStock ? "In stock — ready to ship" : "Currently out of stock"}
+            <p className={`pdp-stock${!inStock ? " is-out" : availableStock <= LOW_STOCK_THRESHOLD ? " is-low" : ""}`}>
+              <span aria-hidden="true" />{stockMessage}
             </p>
 
             {product.variants?.length > 0 && (
@@ -132,7 +123,11 @@ export default function ProductDetail({ product, relatedProducts }) {
                       disabled={variant.stock <= 0}
                       onClick={() => { setSelectedVariantSize(variant.size); setQuantity(1); }}
                     >
-                      {variant.size}<small>৳{formatPrice(variant.price)}</small>
+                      {variant.size}
+                      <small>৳{formatPrice(variant.price)}</small>
+                      <small className={`pdp-size-stock${variant.stock <= 0 ? " is-out" : variant.stock <= LOW_STOCK_THRESHOLD ? " is-low" : ""}`}>
+                        {variant.stock <= 0 ? "Sold out" : variant.stock <= LOW_STOCK_THRESHOLD ? `${variant.stock} left` : "In stock"}
+                      </small>
                     </button>
                   ))}
                 </div>
@@ -203,6 +198,8 @@ export default function ProductDetail({ product, relatedProducts }) {
           </div>
         </section>
 
+        <ProductReviews key={product.slug} product={product} />
+
         {relatedProducts.length > 0 && (
           <section className="pdp-related">
             <div className="pdp-related-heading">
@@ -210,10 +207,11 @@ export default function ProductDetail({ product, relatedProducts }) {
               <Link href="/shop">Explore all fragrances <span aria-hidden="true">→</span></Link>
             </div>
             <div className="pdp-related-grid">
-              {relatedProducts.map((item) => <ProductTile key={item._id} product={item} />)}
+              {relatedProducts.map((item) => <ProductRecommendationCard key={item._id} product={item} />)}
             </div>
           </section>
         )}
+        <RecentlyViewedProducts key={product.slug} product={product} />
       </div>
     </div>
   );

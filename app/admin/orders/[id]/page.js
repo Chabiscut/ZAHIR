@@ -4,6 +4,14 @@ import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/adminPermissions";
 
+const PAYMENT_METHOD_LABELS = {
+  cod: "Cash on Delivery",
+  bkash: "bKash",
+  nagad: "Nagad",
+  bank_transfer: "Bank Transfer",
+  gateway: "Online payment",
+};
+
 export default function AdminOrderDetailPage() {
   const { data: session } = useSession();
   const canUpdateOrder = hasAdminPermission(session?.user?.role, ADMIN_PERMISSIONS.ORDERS_UPDATE);
@@ -103,6 +111,9 @@ export default function AdminOrderDetailPage() {
             </select>
           </div>}
           {canVerifyPayment && <>
+            <p className="admin-payment-method">
+              Payment method: <strong>{PAYMENT_METHOD_LABELS[order.paymentMethod] || order.paymentMethod}</strong>
+            </p>
             <div className="form-group">
               <label>Payment Status</label>
               <select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}>
@@ -112,8 +123,18 @@ export default function AdminOrderDetailPage() {
               </select>
             </div>
             <div className="form-group">
-              <label>Payment Reference</label>
-              <input value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} />
+              <label>Customer transaction reference</label>
+              <input value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} maxLength={100} />
+              {order.paymentReferenceSubmittedAt && (
+                <small className="admin-payment-submitted">
+                  Submitted {new Date(order.paymentReferenceSubmittedAt).toLocaleString("en-BD")}
+                </small>
+              )}
+              {["bkash", "nagad", "bank_transfer"].includes(order.paymentMethod) && (
+                <small className="admin-payment-verification-note">
+                  Verify the reference with the payment provider before marking this payment as paid.
+                </small>
+              )}
             </div>
           </>}
           {error && <p className="admin-inline-error" role="alert">{error}</p>}
@@ -150,6 +171,8 @@ export default function AdminOrderDetailPage() {
         </div>
         <div className="admin-order-total">
           <p><span>Subtotal</span><strong>৳{order.subtotal}</strong></p>
+          {order.coupon && <p><span>Coupon ({order.coupon.code})</span><strong>−৳{order.discount}</strong></p>}
+          {!order.coupon && order.discount > 0 && <p><span>Discount</span><strong>−৳{order.discount}</strong></p>}
           <p><span>Delivery</span><strong>৳{order.deliveryCharge}</strong></p>
           <p className="admin-order-grand-total"><span>Total</span><strong>৳{order.total}</strong></p>
         </div>

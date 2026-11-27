@@ -6,11 +6,20 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { productUrl } from "@/lib/productUrl";
 import { useWishlist } from "@/contexts/WishlistContext";
-import { getProductAvailableStock } from "@/lib/storefrontTaxonomy";
+import {
+  getProductAvailableStock,
+  hasLowStockInventory,
+} from "@/lib/storefrontTaxonomy";
 
-const EMPTY_FACETS = { categories: [], brands: [], genders: [], sizes: [], seasons: [] };
-const DEFAULT_FILTERS = { category: "", brand: "", gender: "", size: "", season: "", minPrice: "", maxPrice: "", available: false };
+const EMPTY_FACETS = { categories: [], brands: [], genders: [], sizes: [], seasons: [], fragranceFamilies: [], concentrations: [] };
+const DEFAULT_FILTERS = { category: "", brand: "", gender: "", size: "", season: "", fragranceFamily: "", concentration: "", note: "", minPrice: "", maxPrice: "", available: false };
 const REFERENCE_CATEGORIES = ["Body Mist", "Candle", "Gift Set", "Miniature", "Perfume Oil"];
+const SCENT_QUIZ_BUDGETS = [
+  { value: "", label: "Any budget", minPrice: "", maxPrice: "" },
+  { value: "under-2000", label: "Under ৳2,000", minPrice: "", maxPrice: "1999" },
+  { value: "2000-4999", label: "৳2,000–৳4,999", minPrice: "2000", maxPrice: "4999" },
+  { value: "5000-plus", label: "৳5,000 and above", minPrice: "5000", maxPrice: "" },
+];
 const SORT_OPTIONS = [
   { value: "newest", label: "What’s new" },
   { value: "top-selling", label: "Top selling products" },
@@ -43,7 +52,11 @@ function ProductCard({ product }) {
           ? <Image src={image.url} alt={image.alt || product.name} fill sizes="(max-width: 640px) 46vw, (max-width: 1000px) 30vw, 22vw" unoptimized />
           : <span className="store-shop-no-image" aria-hidden="true">Z</span>}
         {discounted && <span className="store-shop-sale">{Math.round((1 - product.price / product.compareAtPrice) * 100)}% off</span>}
-        {availableStock <= 0 && <span className="store-shop-stock">Out of stock</span>}
+        {availableStock <= 0
+          ? <span className="store-shop-stock">Out of stock</span>
+          : hasLowStockInventory(product) && (
+            <span className="store-shop-stock is-low">{product.variants?.length ? "Limited sizes" : `Only ${availableStock} left`}</span>
+          )}
       </Link>
       <button
         type="button"
@@ -85,6 +98,18 @@ function FilterOptions({ title, values, selected, onChange }) {
   );
 }
 
+function ScentQuizChoices({ label, options, selected, onChange }) {
+  return (
+    <div className="store-scent-quiz-choices" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button type="button" key={option.value || "any"} className={selected === option.value ? "is-selected" : ""} aria-pressed={selected === option.value} onClick={() => onChange(option.value)}>
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function ShopCatalog() {
   const searchParams = useSearchParams();
   const [catalog, setCatalog] = useState({ key: "", products: [], facets: EMPTY_FACETS, total: 0, pages: 0, error: "" });
@@ -98,12 +123,18 @@ function ShopCatalog() {
     gender: searchParams.get("gender") || "",
     size: searchParams.get("size") || "",
     season: searchParams.get("season") || "",
+    fragranceFamily: searchParams.get("fragranceFamily") || "",
+    concentration: searchParams.get("concentration") || "",
+    note: searchParams.get("note") || "",
     minPrice: searchParams.get("minPrice") || "",
     maxPrice: searchParams.get("maxPrice") || "",
   }));
   const [draftFilters, setDraftFilters] = useState(filters);
   const [page, setPage] = useState(1);
   const [sheet, setSheet] = useState("");
+  const [scentQuizOpen, setScentQuizOpen] = useState(false);
+  const [scentQuizStep, setScentQuizStep] = useState(0);
+  const [scentQuizAnswers, setScentQuizAnswers] = useState({ fragranceFamily: "", gender: "", budget: "" });
   const requestKey = useMemo(() => {
     const params = new URLSearchParams({ page: String(page), limit: "24", sort });
     if (q.trim()) params.set("q", q.trim());
@@ -190,11 +221,46 @@ function ShopCatalog() {
     setSheet("");
   }
 
+  function startScentQuiz() {
+    setScentQuizAnswers({ fragranceFamily: "", gender: "", budget: "" });
+    setScentQuizStep(0);
+    setScentQuizOpen(true);
+  }
+
+  function applyScentQuiz() {
+    const budget = SCENT_QUIZ_BUDGETS.find((option) => option.value === scentQuizAnswers.budget) || SCENT_QUIZ_BUDGETS[0];
+    const nextFilters = {
+      ...DEFAULT_FILTERS,
+      fragranceFamily: scentQuizAnswers.fragranceFamily,
+      gender: scentQuizAnswers.gender,
+      minPrice: budget.minPrice,
+      maxPrice: budget.maxPrice,
+    };
+    setFilters(nextFilters);
+    setDraftFilters(nextFilters);
+    setCollection("");
+    setSort("newest");
+    setPage(1);
+    setScentQuizOpen(false);
+    requestAnimationFrame(() => document.getElementById("store-shop-results")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+
   const filterPanel = (
     <div className="store-filter-content">
       <FilterOptions title="Category" values={categories} selected={draftFilters.category} onChange={(category) => updateFilters({ category })} />
       <FilterOptions title="Gender" values={facets.genders} selected={draftFilters.gender} onChange={(gender) => updateFilters({ gender })} />
       <FilterOptions title="Brand" values={facets.brands} selected={draftFilters.brand} onChange={(brand) => updateFilters({ brand })} />
+      <FilterOptions title="Fragrance family" values={facets.fragranceFamilies} selected={draftFilters.fragranceFamily} onChange={(fragranceFamily) => updateFilters({ fragranceFamily })} />
+      <FilterOptions title="Concentration" values={facets.concentrations} selected={draftFilters.concentration} onChange={(concentration) => updateFilters({ concentration })} />
+      <details className="store-filter-group" open>
+        <summary>Scent note<span aria-hidden="true">+</span></summary>
+        <div className="store-note-search">
+          <label>
+            Search top, heart, or base notes
+            <input type="search" value={draftFilters.note} placeholder="Try oud, rose, or vanilla" onChange={(event) => updateFilters({ note: event.target.value })} />
+          </label>
+        </div>
+      </details>
       <details className="store-filter-group" open>
         <summary>Price range<span aria-hidden="true">+</span></summary>
         <div className="store-price-inputs">
@@ -226,7 +292,80 @@ function ShopCatalog() {
         <span className="store-eyebrow">Explore ZAHIR</span>
         <h1>Shop fragrances</h1>
         <p>Find your next signature scent from our curated collection.</p>
+        <button
+          type="button"
+          className="store-scent-finder-trigger"
+          aria-expanded={scentQuizOpen}
+          aria-controls={scentQuizOpen ? "store-scent-finder" : undefined}
+          disabled={loading}
+          onClick={() => scentQuizOpen ? setScentQuizOpen(false) : startScentQuiz()}
+        >
+          {scentQuizOpen ? "Close scent finder" : "Find your scent"}
+          <span aria-hidden="true">{scentQuizOpen ? "×" : "→"}</span>
+        </button>
       </div>
+
+      {scentQuizOpen && (
+        <section className="store-scent-finder" id="store-scent-finder" aria-labelledby="store-scent-quiz-title">
+          <div className="store-scent-quiz-header">
+            <div className="store-scent-quiz-progress">
+              <span>Step {scentQuizStep + 1} of 3</span>
+              <div role="progressbar" aria-label="Scent finder progress" aria-valuemin={1} aria-valuemax={3} aria-valuenow={scentQuizStep + 1}>
+                <span style={{ width: `${((scentQuizStep + 1) / 3) * 100}%` }} />
+              </div>
+            </div>
+            <p>Recommendations are based on details in our fragrance catalog.</p>
+          </div>
+
+          <div className="store-scent-quiz-content">
+            {scentQuizStep === 0 && (
+              <>
+                <h2 id="store-scent-quiz-title" aria-live="polite">Which fragrance family sounds right?</h2>
+                <p>Choose a family you enjoy, or keep it open and explore everything.</p>
+                <ScentQuizChoices
+                  label="Fragrance family"
+                  options={[{ value: "", label: "Any family" }, ...facets.fragranceFamilies.map((value) => ({ value, label: value }))]}
+                  selected={scentQuizAnswers.fragranceFamily}
+                  onChange={(fragranceFamily) => setScentQuizAnswers((previous) => ({ ...previous, fragranceFamily }))}
+                />
+              </>
+            )}
+            {scentQuizStep === 1 && (
+              <>
+                <h2 id="store-scent-quiz-title" aria-live="polite">Who are you shopping for?</h2>
+                <p>We’ll use the audience listed on each fragrance.</p>
+                <ScentQuizChoices
+                  label="Fragrance audience"
+                  options={[{ value: "", label: "Anyone" }, ...facets.genders.map((value) => ({ value, label: value }))]}
+                  selected={scentQuizAnswers.gender}
+                  onChange={(gender) => setScentQuizAnswers((previous) => ({ ...previous, gender }))}
+                />
+              </>
+            )}
+            {scentQuizStep === 2 && (
+              <>
+                <h2 id="store-scent-quiz-title" aria-live="polite">What budget feels comfortable?</h2>
+                <p>Choose a price range in Bangladeshi taka.</p>
+                <ScentQuizChoices
+                  label="Fragrance budget"
+                  options={SCENT_QUIZ_BUDGETS.map(({ value, label }) => ({ value, label }))}
+                  selected={scentQuizAnswers.budget}
+                  onChange={(budget) => setScentQuizAnswers((previous) => ({ ...previous, budget }))}
+                />
+              </>
+            )}
+          </div>
+
+          <div className="store-scent-quiz-actions">
+            {scentQuizStep === 0
+              ? <button type="button" className="store-scent-quiz-back" onClick={() => setScentQuizOpen(false)}>Cancel</button>
+              : <button type="button" className="store-scent-quiz-back" onClick={() => setScentQuizStep((step) => step - 1)}>Back</button>}
+            {scentQuizStep < 2
+              ? <button type="button" className="store-scent-quiz-next" onClick={() => setScentQuizStep((step) => step + 1)}>Next <span aria-hidden="true">→</span></button>
+              : <button type="button" className="store-scent-quiz-next" onClick={applyScentQuiz}>Show my fragrances <span aria-hidden="true">→</span></button>}
+          </div>
+        </section>
+      )}
 
       <nav className="store-collection-tabs store-shop-tabs" aria-label="Browse collections">
         {[
@@ -250,7 +389,7 @@ function ShopCatalog() {
             <button type="button" onClick={applyFilters}>Apply filters</button>
           </div>
         </aside>
-        <div className="store-shop-results">
+        <div className="store-shop-results" id="store-shop-results">
           <div className="store-shop-toolbar">
             <span>{loading ? "Finding fragrances..." : `${total} ${total === 1 ? "fragrance" : "fragrances"}`}</span>
             <label>Sort by

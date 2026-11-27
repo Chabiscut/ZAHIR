@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/adminPermissions";
+import {
+  getProductAvailableStock,
+  hasLowStockInventory,
+  LOW_STOCK_THRESHOLD,
+} from "@/lib/storefrontTaxonomy";
 
 function formatCurrency(amount) {
   return `৳${Number(amount || 0).toLocaleString("en-BD", { maximumFractionDigits: 0 })}`;
@@ -136,37 +141,49 @@ export default function AdminProductsPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((product) => (
-                  <tr key={product._id}>
-                    <td>
-                      <span className="admin-product-name">{product.name}</span>
-                      <small className="admin-product-category">{product.category || "Perfume"}</small>
-                    </td>
-                    <td className="admin-amount-cell">{formatCurrency(product.price)}</td>
-                    <td className={product.stock <= 5 ? "admin-stock-low" : ""}>
-                      {product.stock} {product.stock === 1 ? "unit" : "units"}
-                    </td>
-                    <td>
-                      <span className={`admin-pill ${product.published ? "product-live" : "product-draft"}`}>
-                        {product.published ? "Published" : "Draft"}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="admin-product-actions">
-                        {canUpdate && <Link className="admin-action-link" href={`/admin/products/${product._id}/edit`}>Edit</Link>}
-                        {canDelete && (
-                          <button
-                            className="admin-action-delete"
-                            onClick={() => remove(product._id)}
-                            disabled={deleting === product._id}
-                          >
-                            {deleting === product._id ? "Submitting…" : isModerator ? "Request delete" : "Delete"}
-                          </button>
+                {filtered.map((product) => {
+                  const availableStock = getProductAvailableStock(product);
+                  return (
+                    <tr key={product._id}>
+                      <td>
+                        <span className="admin-product-name">{product.name}</span>
+                        <small className="admin-product-category">{product.category || "Perfume"}</small>
+                      </td>
+                      <td className="admin-amount-cell">{formatCurrency(product.price)}</td>
+                      <td className={hasLowStockInventory(product) ? "admin-stock-low" : ""}>
+                        <span>{availableStock} {availableStock === 1 ? "unit" : "units"}</span>
+                        {product.variants?.length > 0 && (
+                          <small className="admin-inventory-breakdown" aria-label="Inventory by size">
+                            {product.variants.map((variant) => (
+                              <span key={variant.size} className={Number(variant.stock) <= LOW_STOCK_THRESHOLD ? "admin-stock-low" : ""}>
+                                {variant.size}: {Math.max(0, Number(variant.stock) || 0)}
+                              </span>
+                            ))}
+                          </small>
                         )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td>
+                        <span className={`admin-pill ${product.published ? "product-live" : "product-draft"}`}>
+                          {product.published ? "Published" : "Draft"}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="admin-product-actions">
+                          {canUpdate && <Link className="admin-action-link" href={`/admin/products/${product._id}/edit`}>Edit</Link>}
+                          {canDelete && (
+                            <button
+                              className="admin-action-delete"
+                              onClick={() => remove(product._id)}
+                              disabled={deleting === product._id}
+                            >
+                              {deleting === product._id ? "Submitting…" : isModerator ? "Request delete" : "Delete"}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

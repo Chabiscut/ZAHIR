@@ -11,11 +11,43 @@ project settings for each deployment environment:
 - `NEXTAUTH_SECRET` — Auth.js session/JWT secret.
 - `NEXT_PUBLIC_SITE_URL` — deployed site origin, used when creating moderator
   invitation links.
+- `BKASH_PAYMENT_NUMBER` and `NAGAD_PAYMENT_NUMBER` — public receiving numbers
+  for manual payments. Each method is enabled only when its value is configured.
+- `BANK_TRANSFER_BANK_NAME`, `BANK_TRANSFER_ACCOUNT_NAME`, and
+  `BANK_TRANSFER_ACCOUNT_NUMBER` — required to enable bank transfer.
+- `BANK_TRANSFER_BRANCH` and `BANK_TRANSFER_ROUTING_NUMBER` — optional bank
+  transfer details.
+
+The checkout and order confirmation page display these receiving details to
+customers. Configure only public store payment destinations, never payment
+passwords, PINs, OTPs, or API secrets. Cash on Delivery does not require these
+variables. Add the values in Vercel's server-side environment settings and
+redeploy; do not use `NEXT_PUBLIC_` prefixes for these variables.
 
 For Google sign-in in production, add
 `https://<your-domain>/api/auth/callback/google` as an authorized redirect URI
 in the Google OAuth client configuration. Keep secrets in Vercel environment
 variables; do not commit them.
+
+## Coupon Codes
+
+Administrators with coupon-management permission can manage codes at
+`/admin/coupons`. Codes support a percentage or fixed BDT discount and can be
+activated or deactivated. Discounts apply to the merchandise subtotal before
+delivery; percentage results are rounded to the nearest whole BDT and capped
+at the subtotal. This simple coupon system does not impose expiry dates or
+usage limits. Checkout previews use current catalogue prices, while the order
+API independently revalidates the code and recalculates all item prices,
+discounts, delivery, and the final total before saving an order. Orders retain
+a snapshot of the applied coupon and discount.
+
+## Wishlists and Reviews
+
+Guest wishlists are kept in the browser. After sign-in, saved fragrances are
+merged into the customer's account so they are available across devices.
+Verified-purchase reviews are held for moderation; administrators can approve
+or reject them at `/admin/reviews`. Existing reviews remain visible unless a
+moderator changes their status.
 
 ## Getting Started
 
