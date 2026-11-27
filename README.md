@@ -1,5 +1,22 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Environment Variables
+
+Set these variables in `.env.local` for local development and in the Vercel
+project settings for each deployment environment:
+
+- `MONGODB_URI` — MongoDB connection string; required for database-backed pages
+  and sign-in.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google OAuth credentials.
+- `NEXTAUTH_SECRET` — Auth.js session/JWT secret.
+- `NEXT_PUBLIC_SITE_URL` — deployed site origin, used when creating moderator
+  invitation links.
+
+For Google sign-in in production, add
+`https://<your-domain>/api/auth/callback/google` as an authorized redirect URI
+in the Google OAuth client configuration. Keep secrets in Vercel environment
+variables; do not commit them.
+
 ## Getting Started
 
 First, run the development server:
