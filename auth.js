@@ -9,7 +9,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     ...authConfig.callbacks,
     async signIn({ user, account }) {
       if (!user.email) {
-        console.error("signIn error: Google did not provide an email address");
+        console.error("signIn error: OAuth provider did not provide an email address");
         return false;
       }
 
@@ -22,7 +22,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             name: user.name,
             email,
             image: user.image,
-            provider: "google",
+            provider: account?.provider || "google",
             providerId: account?.providerAccountId,
             role: "customer",
           });

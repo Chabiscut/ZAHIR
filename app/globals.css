@@ -2281,3 +2281,166 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .coupon-admin-help { margin-top: 12px; color: #929991; font-size: 10px; line-height: 1.5; }
 .coupon-active-control { display: flex; align-items: center; gap: 8px; align-self: center; min-height: 40px; color: #687368; font-size: 11px; }
 .coupon-active-control input { accent-color: #687f65; }
+
+.login-page {
+  position: relative;
+  display: grid;
+  min-height: min(760px, calc(100svh - 140px));
+  place-items: center;
+  overflow: hidden;
+  padding: 48px 20px;
+  background:
+    radial-gradient(ellipse at 18% 20%, rgba(255,255,255,.82), transparent 35%),
+    radial-gradient(ellipse at 84% 78%, rgba(237,194,198,.34), transparent 38%),
+    linear-gradient(135deg, #fbf2ee 0%, #f8ece8 48%, #f5eee7 100%);
+}
+.login-page::before, .login-page::after {
+  position: absolute;
+  width: 270px;
+  height: 270px;
+  border: 1px solid rgba(164,117,107,.12);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.login-page::before { top: -165px; left: -88px; }
+.login-page::after { right: -155px; bottom: -180px; width: 380px; height: 380px; }
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 448px);
+  overflow: hidden;
+  border: 1px solid rgba(100,77,65,.1);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 22px 60px rgba(63,43,43,.13), 0 3px 10px rgba(63,43,43,.06);
+}
+.login-hero {
+  position: relative;
+  display: flex;
+  min-height: 132px;
+  align-items: center;
+  overflow: hidden;
+  padding: 20px 30px;
+  background:
+    radial-gradient(ellipse at 82% 18%, rgba(220,194,157,.55), transparent 28%),
+    linear-gradient(112deg, #243e3c 0%, #365957 49%, #6f8880 100%);
+  color: #fff;
+}
+.login-hero::after {
+  position: absolute;
+  right: -35px;
+  bottom: -100px;
+  width: 230px;
+  height: 165px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 50%;
+  content: "";
+}
+.login-hero-copy { position: relative; z-index: 1; }
+.login-logo { width: 48px; height: 48px; margin-bottom: 5px; border: 2px solid rgba(255,255,255,.78); border-radius: 50%; object-fit: cover; }
+.login-brand-name { color: #fff; font-family: var(--font-sans); font-size: 15px; font-weight: 750; letter-spacing: .24em; line-height: 1.2; }
+.login-brand-caption { margin-top: 3px; color: rgba(255,255,255,.76); font-size: 8px; letter-spacing: .2em; }
+.login-hero-bottle {
+  position: absolute;
+  top: 36px;
+  right: 56px;
+  width: 56px;
+  height: 80px;
+  border: 1px solid rgba(250,237,214,.8);
+  border-radius: 12px 12px 15px 15px;
+  background: linear-gradient(100deg, rgba(247,227,193,.72), rgba(170,139,92,.42) 48%, rgba(243,220,180,.7));
+  box-shadow: inset 6px 0 12px rgba(255,255,255,.22), 0 9px 18px rgba(17,30,29,.28);
+  transform: rotate(7deg);
+}
+.login-hero-bottle::before {
+  position: absolute;
+  top: -15px;
+  left: 17px;
+  width: 20px;
+  height: 16px;
+  border: 1px solid rgba(244,224,190,.7);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(90deg, #bba67e, #f1e2c5, #9f8c69);
+  content: "";
+}
+.login-hero-bottle span {
+  position: absolute;
+  top: 28px;
+  right: 5px;
+  left: 5px;
+  height: 26px;
+  border: 1px solid rgba(255,255,255,.7);
+  background: rgba(248,240,222,.76);
+}
+.login-hero-bottle span::after {
+  display: block;
+  margin-top: 5px;
+  color: #53635a;
+  content: "Z";
+  font-family: var(--font-serif);
+  font-size: 16px;
+  text-align: center;
+}
+.login-hero-glint { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #f3dfb2; box-shadow: 0 0 12px 3px rgba(243,223,178,.54); }
+.login-hero-glint-one { top: 27px; right: 142px; }
+.login-hero-glint-two { right: 29px; bottom: 28px; }
+.login-card-content { padding: 26px 32px 22px; }
+.login-eyebrow { color: #9c806e; font-size: 9px; font-weight: 650; letter-spacing: .16em; }
+.login-card h1 { margin-top: 5px; font-family: var(--font-serif); font-size: 28px; font-weight: 500; letter-spacing: -.035em; }
+.login-intro { margin-top: 5px; color: #77706a; font-size: 12px; line-height: 1.6; }
+.login-phone-form { margin-top: 22px; }
+.login-field-label { display: block; margin-bottom: 8px; color: #403a35; font-size: 11px; font-weight: 650; }
+.login-phone-field { display: flex; min-height: 46px; align-items: center; border: 1px solid #ded9d4; border-radius: 5px; background: #fff; transition: border-color .2s, box-shadow .2s; }
+.login-phone-field:focus-within { border-color: #92745e; box-shadow: 0 0 0 3px rgba(146,116,94,.12); }
+.login-phone-field > span { flex: 0 0 auto; padding: 0 13px; border-right: 1px solid #e8e2dd; color: #554f49; font-size: 12px; font-weight: 600; }
+.login-phone-field input { width: 100%; min-width: 0; min-height: 44px; padding: 0 13px; border: 0; border-radius: inherit; outline: 0; background: transparent; color: #282520; font: inherit; font-size: 13px; }
+.login-phone-field input::placeholder { color: #aaa39b; }
+.login-phone-hint { margin-top: 5px; color: #8a837c; font-size: 9px; }
+.login-consent { display: flex; align-items: flex-start; gap: 8px; margin-top: 13px; color: #77716c; font-size: 9px; line-height: 1.55; }
+.login-consent input { width: 13px; height: 13px; flex: 0 0 13px; margin-top: 1px; accent-color: #b94d68; }
+.login-consent a { color: #a63e58; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.login-continue-button {
+  display: flex;
+  width: 100%;
+  min-height: 45px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 17px;
+  border-radius: 4px;
+  background: #b84d66;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transition: background .2s ease, transform .2s ease;
+}
+.login-continue-button:hover { background: #9e3d55; transform: translateY(-1px); }
+.login-arrow-icon { width: 17px; height: 17px; }
+.login-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 15px; color: #99918a; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+.login-divider::before, .login-divider::after { height: 1px; flex: 1; background: #eee9e5; content: ""; }
+.login-social-actions { display: grid; gap: 9px; }
+.login-social-button { display: flex; width: 100%; min-height: 43px; align-items: center; justify-content: center; gap: 10px; border: 1px solid #e3dfdc; border-radius: 5px; font-size: 11px; font-weight: 600; transition: border-color .2s, background .2s, transform .2s; }
+.login-social-button:hover { transform: translateY(-1px); }
+.login-social-icon { width: 17px; height: 17px; flex: 0 0 17px; }
+.login-google-button { background: #fff; color: #393632; }
+.login-google-button:hover { border-color: #b9aaa0; background: #fcfaf8; }
+.login-facebook-button { border-color: #1877f2; background: #1877f2; color: #fff; }
+.login-facebook-button:hover { border-color: #1264cf; background: #1264cf; }
+.login-assurance { margin-top: 16px; color: #978d85; font-size: 9px; text-align: center; }
+.login-provider-notice { margin-top: 10px; color: #8c4c58; font-size: 10px; line-height: 1.5; text-align: center; }
+.login-phone-preview { display: flex; gap: 10px; margin-top: 22px; padding: 13px; border: 1px solid #e5c7a6; border-radius: 5px; background: #fff9ef; color: #584a3b; }
+.login-preview-mark { display: grid; width: 18px; height: 18px; flex: 0 0 18px; place-items: center; border: 1px solid #b79872; border-radius: 50%; color: #8c6b44; font-family: var(--font-serif); font-size: 12px; font-weight: 600; }
+.login-phone-preview strong { font-size: 10px; }
+.login-phone-preview p { margin-top: 3px; color: #756957; font-size: 9px; line-height: 1.55; }
+.login-edit-phone { margin-top: 7px; color: #8c4c58; font-size: 9px; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.login-loading { display: grid; min-height: 400px; place-items: center; color: var(--color-text-muted); font-size: 13px; }
+@media (max-width: 520px) {
+  .login-page { min-height: min(760px, calc(100svh - 110px)); padding: 30px 14px; }
+  .login-card-content { padding: 23px 22px 20px; }
+  .login-hero { min-height: 120px; padding: 18px 24px; }
+  .login-hero-bottle { right: 42px; }
+}

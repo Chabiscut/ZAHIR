@@ -8,6 +8,7 @@ project settings for each deployment environment:
 - `MONGODB_URI` — MongoDB connection string; required for database-backed pages
   and sign-in.
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google OAuth credentials.
+- `FACEBOOK_CLIENT_ID` and `FACEBOOK_CLIENT_SECRET` — Facebook OAuth credentials.
 - `NEXTAUTH_SECRET` — Auth.js session/JWT secret.
 - `NEXT_PUBLIC_SITE_URL` — deployed site origin, used when creating moderator
   invitation links.
@@ -28,6 +29,12 @@ For Google sign-in in production, add
 `https://<your-domain>/api/auth/callback/google` as an authorized redirect URI
 in the Google OAuth client configuration. Keep secrets in Vercel environment
 variables; do not commit them.
+
+For Facebook sign-in, configure the Facebook app's OAuth redirect URI as
+`https://<your-domain>/api/auth/callback/facebook` and set the credentials above.
+Facebook must provide an email address for account creation. Phone registration
+is currently a UI demo only: it does not send an SMS, verify a number, or create
+an account.
 
 ## Coupon Codes
 
