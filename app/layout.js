@@ -24,7 +24,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${playfair.variable} ${inter.variable}`}>
+    <html lang="en" data-theme="zahir" data-scroll-behavior="smooth" className={`${playfair.variable} ${inter.variable}`}>
       <body>
         <AuthSessionProvider>
           <CartProvider>

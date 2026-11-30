@@ -96,76 +96,94 @@ export default function ProductReviews({ product }) {
         )}
       </div>
 
-      {loading && <p className="pdp-review-state" role="status">Loading reviews…</p>}
-      {loadError && <p className="pdp-review-error" role="alert">{loadError}</p>}
+      {loading && (
+        <div className="flex items-center gap-2 py-4 text-sm opacity-60" role="status">
+          <span className="loading loading-spinner loading-sm" /> Loading reviews…
+        </div>
+      )}
+      {loadError && (
+        <div className="alert alert-error py-2 text-sm mt-2" role="alert">{loadError}</div>
+      )}
 
-      {data && data.reviews.length === 0 && <p className="pdp-review-state">No reviews yet.</p>}
+      {data && data.reviews.length === 0 && (
+        <p className="pdp-review-state opacity-60">No reviews yet. Be the first to share your experience.</p>
+      )}
 
       {data?.reviews?.length > 0 && (
         <div className="pdp-review-list">
           {data.reviews.map((review) => (
-            <article className="pdp-review-card" key={review._id}>
-              <div className="pdp-review-meta">
-                <div>
-                  <strong>{review.reviewerName}</strong>
-                  <span className="pdp-review-verified">Verified purchase</span>
+            <article className="pdp-review-card card bg-base-100 border border-base-200 shadow-sm mb-4" key={review._id}>
+              <div className="card-body py-4 gap-2">
+                <div className="pdp-review-meta flex justify-between items-start">
+                  <div>
+                    <strong>{review.reviewerName}</strong>
+                    <span className="badge badge-success badge-xs ml-2">Verified</span>
+                  </div>
+                  <time className="text-xs opacity-50" dateTime={review.createdAt}>{formatReviewDate(review.createdAt)}</time>
                 </div>
-                <time dateTime={review.createdAt}>{formatReviewDate(review.createdAt)}</time>
+                <span role="img" className="pdp-review-card-stars text-warning" aria-label={`${review.rating} out of 5 stars`}>{ratingStars(review.rating)}</span>
+                {review.title && <h3 className="font-semibold text-sm">{review.title}</h3>}
+                <p className="text-sm opacity-80">{review.comment}</p>
               </div>
-              <span role="img" className="pdp-review-card-stars" aria-label={`${review.rating} out of 5 stars`}>{ratingStars(review.rating)}</span>
-              {review.title && <h3>{review.title}</h3>}
-              <p>{review.comment}</p>
             </article>
           ))}
         </div>
       )}
 
-      {data?.userReviewStatus === "pending" && !success && <p className="pdp-review-notice" role="status">Your review is awaiting moderator approval.</p>}
-      {data?.userReviewStatus === "approved" && !success && <p className="pdp-review-notice" role="status">You’ve already reviewed this fragrance. Thank you!</p>}
-      {data?.userReviewStatus === "rejected" && !success && <p className="pdp-review-error" role="status">Your review was not approved for publication. Contact support if you have questions.</p>}
-      {success && <p className="pdp-review-notice" role="status">{success}</p>}
+      {data?.userReviewStatus === "pending" && !success && (
+        <div className="alert alert-warning py-2 text-sm mt-2" role="status">Your review is awaiting moderator approval.</div>
+      )}
+      {data?.userReviewStatus === "approved" && !success && (
+        <div className="alert alert-success py-2 text-sm mt-2" role="status">You’ve already reviewed this fragrance. Thank you!</div>
+      )}
+      {data?.userReviewStatus === "rejected" && !success && (
+        <div className="alert alert-error py-2 text-sm mt-2" role="status">Your review was not approved for publication. Contact support if you have questions.</div>
+      )}
+      {success && <div className="alert alert-success py-2 text-sm mt-2" role="status">{success}</div>}
       {data && !data.hasReviewed && !data.canReview && sessionStatus === "unauthenticated" && (
-        <p className="pdp-review-access">
-          <Link href={`/login?callbackUrl=${encodeURIComponent(productUrl(product))}`}>Sign in</Link> with the account used for your order to leave a verified review.
+        <p className="pdp-review-access text-sm opacity-70 mt-2">
+          <Link href={`/login?callbackUrl=${encodeURIComponent(productUrl(product))}`} className="underline">Sign in</Link> with the account used for your order to leave a verified review.
         </p>
       )}
       {data && !data.hasReviewed && !data.canReview && sessionStatus === "authenticated" && (
-        <p className="pdp-review-access">You can review this fragrance after an order containing it has been marked delivered.</p>
+        <p className="pdp-review-access text-sm opacity-70 mt-2">You can review this fragrance after an order containing it has been marked delivered.</p>
       )}
 
       {data?.canReview && (
-        <form className="pdp-review-form" onSubmit={submitReview}>
-          <h3>Share your experience</h3>
-          <fieldset className="pdp-review-rating">
-            <legend>Your rating</legend>
-            <div role="group" aria-label="Choose a rating">
-              {[1, 2, 3, 4, 5].map((rating) => (
-                <button
-                  type="button"
-                  key={rating}
-                  className={rating <= form.rating ? "is-filled" : ""}
-                  aria-label={`${rating} ${rating === 1 ? "star" : "stars"}`}
-                  aria-pressed={form.rating === rating}
-                  onClick={() => setForm((previous) => ({ ...previous, rating }))}
-                >
-                  {rating <= form.rating ? "★" : "☆"}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <label>
-            Review title <span>(optional)</span>
-            <input maxLength={80} value={form.title} onChange={(event) => setForm((previous) => ({ ...previous, title: event.target.value }))} />
-          </label>
-          <label>
-            Your review
-            <textarea required minLength={3} maxLength={1200} rows={4} value={form.comment} onChange={(event) => setForm((previous) => ({ ...previous, comment: event.target.value }))} />
-          </label>
-          {submitError && <p className="pdp-review-error" role="alert">{submitError}</p>}
-          <button type="submit" className="pdp-review-submit" disabled={submitting}>
-            {submitting ? "Submitting…" : "Submit review"}
-          </button>
-        </form>
+        <div className="card bg-base-100 border border-base-200 shadow-sm mt-4">
+          <form className="card-body gap-4" onSubmit={submitReview}>
+            <h3 className="card-title text-base">Share your experience</h3>
+            <fieldset className="pdp-review-rating border-0 p-0">
+              <legend className="text-sm font-medium mb-2">Your rating</legend>
+              <div role="group" aria-label="Choose a rating" className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((rating) => (
+                  <button
+                    type="button"
+                    key={rating}
+                    className={`btn btn-ghost btn-sm text-xl px-1 ${rating <= form.rating ? "text-warning" : "opacity-30"}`}
+                    aria-label={`${rating} ${rating === 1 ? "star" : "stars"}`}
+                    aria-pressed={form.rating === rating}
+                    onClick={() => setForm((previous) => ({ ...previous, rating }))}
+                  >
+                    {rating <= form.rating ? "★" : "☆"}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <label className="form-control w-full">
+              <div className="label"><span className="label-text font-medium">Review title <span className="opacity-50">(optional)</span></span></div>
+              <input className="input input-bordered w-full" maxLength={80} value={form.title} onChange={(event) => setForm((previous) => ({ ...previous, title: event.target.value }))} />
+            </label>
+            <label className="form-control w-full">
+              <div className="label"><span className="label-text font-medium">Your review</span></div>
+              <textarea className="textarea textarea-bordered w-full" required minLength={3} maxLength={1200} rows={4} value={form.comment} onChange={(event) => setForm((previous) => ({ ...previous, comment: event.target.value }))} />
+            </label>
+            {submitError && <div className="alert alert-error py-2 text-sm" role="alert">{submitError}</div>}
+            <button type="submit" className="btn btn-primary" disabled={submitting}>
+              {submitting ? <><span className="loading loading-spinner loading-sm" /> Submitting…</> : "Submit review"}
+            </button>
+          </form>
+        </div>
       )}
     </section>
   );

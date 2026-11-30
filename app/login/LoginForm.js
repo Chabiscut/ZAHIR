@@ -77,15 +77,15 @@ function LoginForm({ facebookConfigured }) {
           <p className="login-intro">Sign in or create an account to discover your signature scent.</p>
 
           {showPhonePreview ? (
-            <div className="login-phone-preview" role="status" aria-live="polite">
-              <span className="login-preview-mark" aria-hidden="true">i</span>
+            <div className="alert alert-info text-left items-start mb-4" role="status" aria-live="polite">
+              <span className="badge badge-info badge-sm mt-0.5 font-bold" aria-hidden="true">i</span>
               <div>
-                <strong>Phone registration preview</strong>
-                <p>
+                <strong className="block text-sm">Phone registration preview</strong>
+                <p className="text-xs opacity-80 mt-1">
                   Demo only: no SMS has been sent and this number has not been verified.
                   Phone sign-in is not available yet.
                 </p>
-                <button type="button" className="login-edit-phone" onClick={() => setShowPhonePreview(false)}>
+                <button type="button" className="btn btn-link btn-xs px-0 mt-1" onClick={() => setShowPhonePreview(false)}>
                   Edit phone number
                 </button>
               </div>
@@ -111,19 +111,19 @@ function LoginForm({ facebookConfigured }) {
               </div>
               <p className="login-phone-hint">Use a Bangladesh mobile number, e.g. 017XXXXXXXX</p>
               <label className="login-consent">
-                <input checked={agreed} onChange={(event) => setAgreed(event.target.checked)} required type="checkbox" />
+                <input className="checkbox checkbox-sm checkbox-primary" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} required type="checkbox" />
                 <span>
                   I agree to the <Link href="/terms">Terms of Use</Link> and <Link href="/privacy">Privacy Policy</Link>,
                   and confirm I am 18 or older.
                 </span>
               </label>
-              <button className="login-continue-button" type="submit">
+              <button className="btn btn-primary w-full mt-2" type="submit">
                 Continue with phone <ArrowIcon />
               </button>
             </form>
           )}
 
-          <div className="login-divider"><span>or continue with</span></div>
+          <div className="divider text-xs opacity-60 my-5">or continue with</div>
           <div className="login-social-actions">
             <button className="login-social-button login-google-button" onClick={() => signIn("google", { callbackUrl })} type="button">
               <GoogleIcon />
@@ -134,7 +134,7 @@ function LoginForm({ facebookConfigured }) {
               <span>Continue with Facebook</span>
             </button>
           </div>
-          {facebookNotice && <p className="login-provider-notice" role="status">{facebookNotice}</p>}
+          {facebookNotice && <div className="alert alert-warning text-xs mt-3 py-2" role="status">{facebookNotice}</div>}
           <p className="login-assurance">A little closer to the scents you love.</p>
         </section>
       </div>
@@ -144,7 +144,7 @@ function LoginForm({ facebookConfigured }) {
 
 export default function LoginFormPage({ facebookConfigured }) {
   return (
-    <Suspense fallback={<div className="login-loading">Preparing your sign-in...</div>}>
+    <Suspense fallback={<div className="login-loading flex items-center justify-center gap-2"><span className="loading loading-spinner loading-sm" /> Preparing your sign-in...</div>}>
       <LoginForm facebookConfigured={facebookConfigured} />
     </Suspense>
   );

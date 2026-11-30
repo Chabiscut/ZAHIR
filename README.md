@@ -12,6 +12,10 @@ project settings for each deployment environment:
 - `NEXTAUTH_SECRET` — Auth.js session/JWT secret.
 - `NEXT_PUBLIC_SITE_URL` — deployed site origin, used when creating moderator
   invitation links.
+- `NEXT_PUBLIC_SUPPORT_EMAIL` — optional public email address; enables the Contact
+  page email link.
+- `NEXT_PUBLIC_SUPPORT_WHATSAPP` — optional public WhatsApp number in international
+  format; enables the Contact page WhatsApp link.
 - `BKASH_PAYMENT_NUMBER` and `NAGAD_PAYMENT_NUMBER` — public receiving numbers
   for manual payments. Each method is enabled only when its value is configured.
 - `BANK_TRANSFER_BANK_NAME`, `BANK_TRANSFER_ACCOUNT_NAME`, and
@@ -35,6 +39,10 @@ For Facebook sign-in, configure the Facebook app's OAuth redirect URI as
 Facebook must provide an email address for account creation. Phone registration
 is currently a UI demo only: it does not send an SMS, verify a number, or create
 an account.
+
+The Privacy Policy and Terms & Conditions pages contain starter drafts with
+editable placeholders and must be reviewed before publication. The return and
+exchange policy is intentionally marked as coming soon until its terms are finalized.
 
 ## Coupon Codes
 

@@ -14,7 +14,14 @@ export default function WishlistPage() {
   const { items, remove, loaded, error, accountSynced } = useWishlist();
 
   if (!loaded) {
-    return <div className="container section"><div className="state"><h3>Loading your saved fragrances…</h3></div></div>;
+    return (
+      <div className="container section">
+        <div className="flex flex-col items-center justify-center gap-3 py-16 opacity-70" role="status">
+          <span className="loading loading-spinner loading-md" />
+          <h3 className="text-lg font-medium">Loading your saved fragrances…</h3>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -31,10 +38,12 @@ export default function WishlistPage() {
               : "Keep the fragrances you love close at hand."}</p>
       </div>
       {error ? (
-        <div className="store-shop-state state">
-          <h3>Your wishlist could not be loaded</h3>
-          <p>Refresh the page to retry. Your saved fragrances have not been removed.</p>
-          <button type="button" className="store-button" onClick={() => window.location.reload()}>Retry</button>
+        <div className="alert alert-error max-w-lg mx-auto" role="alert">
+          <div>
+            <h3 className="font-bold">Your wishlist could not be loaded</h3>
+            <p className="text-sm">Refresh the page to retry. Your saved fragrances have not been removed.</p>
+          </div>
+          <button type="button" className="btn btn-sm" onClick={() => window.location.reload()}>Retry</button>
         </div>
       ) : items.length ? (
         <div className="store-shop-products">
@@ -44,7 +53,7 @@ export default function WishlistPage() {
                 {product.images?.[0]?.url
                   ? <Image src={product.images[0].url} alt={product.images[0].alt || product.name} fill sizes="(max-width: 640px) 46vw, 22vw" unoptimized />
                   : <span className="store-shop-no-image" aria-hidden="true">Z</span>}
-                {getProductAvailableStock(product) <= 0 && <span className="store-shop-stock">Out of stock</span>}
+                {getProductAvailableStock(product) <= 0 && <span className="badge badge-error badge-sm store-shop-stock">Out of stock</span>}
               </Link>
               <button type="button" className="wishlist-button store-card-wishlist is-saved" aria-label={`Remove ${product.name} from wishlist`} onClick={() => remove(product._id)}>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /></svg>
@@ -59,10 +68,14 @@ export default function WishlistPage() {
           ))}
         </div>
       ) : (
-        <div className="store-shop-state state">
-          <h3>Your wishlist is empty</h3>
-          <p>Tap the heart on a fragrance to save it here.</p>
-          <Link href="/shop" className="store-button">Explore fragrances <span aria-hidden="true">→</span></Link>
+        <div className="hero min-h-[36vh] bg-base-200 rounded-2xl">
+          <div className="hero-content text-center">
+            <div className="max-w-md">
+              <h3 className="text-2xl font-bold mb-2">Your wishlist is empty</h3>
+              <p className="mb-6 opacity-70">Tap the heart on a fragrance to save it here.</p>
+              <Link href="/shop" className="btn btn-primary">Explore fragrances <span aria-hidden="true">→</span></Link>
+            </div>
+          </div>
         </div>
       )}
     </div>

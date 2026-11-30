@@ -36,7 +36,12 @@ export default function AdminOrdersPage() {
   const filtered = filter === "all" ? orders : orders.filter((order) => order.orderStatus === filter);
 
   if (loading) {
-    return <div className="admin-empty-state"><strong>Loading orders…</strong></div>;
+    return (
+      <div className="admin-empty-state flex items-center justify-center gap-2">
+        <span className="loading loading-spinner loading-sm" />
+        <strong>Loading orders…</strong>
+      </div>
+    );
   }
 
   return (

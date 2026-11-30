@@ -1,4 +1,41 @@
 /* ZAHIR design tokens */
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: false;
+}
+
+/* DaisyUI custom theme — mapped to ZAHIR's warm gold palette */
+[data-theme="zahir"] {
+  --color-base-100: #F6F1E8;
+  --color-base-200: #E9DFD0;
+  --color-base-300: #d9cfbf;
+  --color-base-content: #24211E;
+  --color-primary: #24211E;
+  --color-primary-content: #F6F1E8;
+  --color-secondary: #B79A62;
+  --color-secondary-content: #ffffff;
+  --color-accent: #9a8250;
+  --color-accent-content: #ffffff;
+  --color-neutral: #24211E;
+  --color-neutral-content: #F6F1E8;
+  --color-info: #E9DFD0;
+  --color-info-content: #5a534b;
+  --color-success: #3d7a44;
+  --color-success-content: #fff;
+  --color-warning: #a28448;
+  --color-warning-content: #fff;
+  --color-error: #a33a2a;
+  --color-error-content: #fff;
+  --radius-selector: 4px;
+  --radius-field: 4px;
+  --radius-box: 8px;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
 :root {
   --color-bg: #F6F1E8;
   --color-bg-2: #E9DFD0;
@@ -2443,4 +2480,46 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .login-card-content { padding: 23px 22px 20px; }
   .login-hero { min-height: 120px; padding: 18px 24px; }
   .login-hero-bottle { right: 42px; }
+}
+
+.policy-page { max-width: 920px; padding-top: clamp(42px, 7vw, 82px); padding-bottom: clamp(50px, 8vw, 96px); }
+.policy-header { max-width: 760px; margin: 0 auto 34px; text-align: center; }
+.policy-eyebrow { color: #9c806e; font-size: 10px; font-weight: 650; letter-spacing: .16em; }
+.policy-header h1, .contact-header h1 { margin-top: 8px; font-size: clamp(34px, 5vw, 52px); letter-spacing: -.045em; }
+.policy-intro { max-width: 640px; margin: 12px auto 0; color: var(--color-text-muted); font-size: 14px; line-height: 1.8; }
+.policy-notice { margin-top: 22px; padding: 14px 17px; border: 1px solid #e5c7a6; border-radius: 6px; background: #fff9ef; color: #665849; font-size: 12px; line-height: 1.7; text-align: left; }
+.policy-body { padding: 4px 30px 24px; border: 1px solid rgba(100,77,65,.1); border-radius: 8px; background: #fff; box-shadow: 0 8px 26px rgba(63,43,43,.06); }
+.policy-section { padding: 24px 0; border-bottom: 1px solid #eee8e2; }
+.policy-section:last-child { border-bottom: 0; }
+.policy-section h2 { margin-bottom: 10px; color: #35312d; font-family: var(--font-sans); font-size: 16px; font-weight: 650; letter-spacing: -.015em; }
+.policy-section p, .policy-section li { color: #655e57; font-size: 12px; line-height: 1.85; }
+.policy-section p + p { margin-top: 10px; }
+.policy-section ul { display: grid; gap: 8px; margin: 10px 0 0; padding-left: 20px; }
+.policy-section li::marker { color: #b78369; }
+.policy-section a, .policy-related-link a, .contact-help-links a, .return-policy-card a { color: #9e4b5e; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.policy-related-link { margin: 20px 2px 0; color: var(--color-text-muted); font-size: 12px; line-height: 1.8; }
+.contact-page { max-width: 920px; padding-top: clamp(50px, 8vw, 96px); padding-bottom: clamp(50px, 8vw, 96px); }
+.contact-header { max-width: 650px; margin: 0 auto 34px; text-align: center; }
+.contact-header > p:last-child { margin: 12px auto 0; color: var(--color-text-muted); font-size: 13px; line-height: 1.8; }
+.contact-channel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.contact-channel { min-width: 0; padding: 26px; border: 1px solid rgba(100,77,65,.12); border-radius: 8px; background: #fff; box-shadow: 0 8px 26px rgba(63,43,43,.06); }
+.contact-channel-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #f7e9e9; color: #9e4b5e; font-size: 17px; }
+.contact-channel h2 { margin-top: 15px; font-family: var(--font-sans); font-size: 18px; font-weight: 650; }
+.contact-channel p { margin-top: 8px; color: var(--color-text-muted); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.contact-channel .contact-pending { color: #8c4c58; font-weight: 600; }
+.contact-action { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; margin-top: 16px; padding: 0 15px; border-radius: 4px; background: #b84d66; color: #fff; font-size: 11px; font-weight: 650; transition: background .2s ease; }
+.contact-action:hover { background: #9e3d55; }
+.contact-help-links { margin-top: 24px; color: var(--color-text-muted); font-size: 12px; text-align: center; }
+.return-policy-page { display: grid; min-height: 390px; place-items: center; }
+.return-policy-card { width: min(100%, 680px); padding: clamp(24px, 5vw, 42px); border: 1px solid rgba(100,77,65,.12); border-radius: 8px; background: #fff; box-shadow: 0 8px 26px rgba(63,43,43,.06); }
+.return-policy-card h1 { margin-top: 8px; font-size: clamp(30px, 4vw, 42px); }
+.return-policy-card p { margin-top: 12px; color: var(--color-text-muted); font-size: 13px; line-height: 1.8; }
+.return-policy-card .return-policy-notice { color: #9e4b5e; font-size: 15px; font-weight: 650; }
+@media (max-width: 600px) {
+  .policy-body { padding: 2px 18px 16px; }
+  .policy-section { padding: 19px 0; }
+  .policy-section h2 { font-size: 14px; }
+  .policy-section p, .policy-section li { font-size: 11px; }
+  .contact-channel-grid { grid-template-columns: 1fr; }
+  .contact-channel { padding: 22px; }
 }

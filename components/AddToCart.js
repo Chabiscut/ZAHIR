@@ -19,10 +19,14 @@ export default function AddToCart({ product, quantity = 1, variant = null }) {
 
   return (
     <div className="pdp-cart-actions">
-      <button className="pdp-add-button" onClick={handle} disabled={stock <= 0}>
-        {stock <= 0 ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
+      <button
+        className={`btn w-full ${stock <= 0 ? "btn-disabled" : added ? "btn-success" : "btn-primary"}`}
+        onClick={handle}
+        disabled={stock <= 0}
+      >
+        {stock <= 0 ? "Out of stock" : added ? "✓ Added to bag" : "Add to bag"}
       </button>
-      {added && <Link className="pdp-view-cart" href="/cart">View bag <span aria-hidden="true">→</span></Link>}
+      {added && <Link className="pdp-view-cart btn btn-ghost btn-sm mt-1" href="/cart">View bag <span aria-hidden="true">→</span></Link>}
     </div>
   );
 }

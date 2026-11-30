@@ -25,6 +25,7 @@ export default function AdminProductsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deleting, setDeleting] = useState("");
+  const [confirmDeleteTarget, setConfirmDeleteTarget] = useState(null);
   const isModerator = session?.user?.role === "moderator";
 
   async function load() {
@@ -63,9 +64,7 @@ export default function AdminProductsPage() {
   }, []);
 
   async function remove(id) {
-    if (!confirm(isModerator
-      ? "Submit a request to delete this product? It will stay live until an admin approves."
-      : "Delete this product?")) return;
+    setConfirmDeleteTarget(null);
     setDeleting(id);
     setError("");
     setNotice("");
@@ -116,11 +115,14 @@ export default function AdminProductsPage() {
         </label>
       </div>
 
-      {error && <p className="admin-inline-error" role="alert">{error}</p>}
-      {notice && <p className="admin-inline-notice" role="status">{notice}</p>}
+      {error && <div className="alert alert-error py-2 text-sm mb-4" role="alert">{error}</div>}
+      {notice && <div className="alert alert-info py-2 text-sm mb-4" role="status">{notice}</div>}
 
       {loading ? (
-        <div className="admin-panel admin-empty-state"><strong>Loading products…</strong></div>
+        <div className="admin-panel admin-empty-state flex items-center justify-center gap-2">
+          <span className="loading loading-spinner loading-sm" />
+          <strong>Loading products…</strong>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="admin-panel admin-empty-state">
           <span className="admin-empty-mark" aria-hidden="true">✦</span>
@@ -173,7 +175,7 @@ export default function AdminProductsPage() {
                           {canDelete && (
                             <button
                               className="admin-action-delete"
-                              onClick={() => remove(product._id)}
+                              onClick={() => setConfirmDeleteTarget(product)}
                               disabled={deleting === product._id}
                             >
                               {deleting === product._id ? "Submitting…" : isModerator ? "Request delete" : "Delete"}
@@ -188,6 +190,36 @@ export default function AdminProductsPage() {
             </table>
           </div>
         </div>
+      )}
+
+      {confirmDeleteTarget && (
+        <dialog className="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="delete-product-modal-title">
+          <div className="modal-box">
+            <h3 id="delete-product-modal-title" className="font-bold text-lg">
+              {isModerator ? "Request product deletion" : "Delete product"}
+            </h3>
+            <p className="py-4 text-sm opacity-80">
+              {isModerator
+                ? `Submit a request to delete "${confirmDeleteTarget.name}"? It will stay live until an admin approves.`
+                : `Are you sure you want to delete "${confirmDeleteTarget.name}"? This action cannot be undone.`}
+            </p>
+            <div className="modal-action">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmDeleteTarget(null)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-error btn-sm"
+                onClick={() => remove(confirmDeleteTarget._id)}
+              >
+                {isModerator ? "Submit request" : "Delete"}
+              </button>
+            </div>
+          </div>
+          <form method="dialog" className="modal-backdrop">
+            <button type="button" onClick={() => setConfirmDeleteTarget(null)}>close</button>
+          </form>
+        </dialog>
       )}
     </div>
   );

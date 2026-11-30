@@ -174,92 +174,173 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="container section">
-        <div className="state"><h3>Your cart is empty</h3><Link href="/shop" className="btn btn-primary" style={{ marginTop: 16 }}>Shop Now</Link></div>
+        <div className="hero min-h-[30vh] bg-base-200 rounded-2xl">
+          <div className="hero-content text-center">
+            <div>
+              <h3 className="text-2xl font-bold mb-3">Your cart is empty</h3>
+              <Link href="/shop" className="btn btn-primary">Shop Now</Link>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="container section">
-      <h1>Checkout</h1>
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 32, marginTop: 24 }}>
-        <form onSubmit={submit}>
-          <div className="form-group"><label>Full Name</label><input value={form.fullName} onChange={(e) => update("fullName", e.target.value)} required /></div>
-          <div className="form-group"><label>Email (optional)</label><input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} /></div>
-          <div className="form-group"><label>Phone</label><input value={form.phone} onChange={(e) => update("phone", e.target.value)} required /></div>
-          <div className="form-group"><label>Delivery Address</label><textarea rows={3} value={form.address} onChange={(e) => update("address", e.target.value)} required /></div>
-          <div className="form-group"><label>District / City</label><input value={form.district} onChange={(e) => update("district", e.target.value)} required /></div>
-          <div className="form-group"><label>Area (optional)</label><input value={form.city} onChange={(e) => update("city", e.target.value)} /></div>
-          <div className="form-group"><label>Order Notes (optional)</label><textarea rows={2} value={form.notes} onChange={(e) => update("notes", e.target.value)} /></div>
-          <div className="form-group">
-            <label>Payment Method</label>
-            <select value={form.paymentMethod} onChange={(e) => update("paymentMethod", e.target.value)}>
-              <option value="cod">Cash on Delivery</option>
-              <option value="bkash" disabled={!paymentAvailability.bkash}>bKash (manual)</option>
-              <option value="nagad" disabled={!paymentAvailability.nagad}>Nagad (manual)</option>
-              <option value="bank_transfer" disabled={!paymentAvailability.bank_transfer}>Bank Transfer</option>
-            </select>
-          </div>
-          {paymentAvailabilityLoading && <p className="checkout-payment-note" role="status">Loading available payment methods…</p>}
-          {paymentAvailabilityError && <p className="checkout-payment-error" role="alert">{paymentAvailabilityError}</p>}
-          {!paymentAvailabilityLoading && !paymentAvailabilityError && !Object.values(paymentAvailability).some(Boolean) && (
-            <p className="checkout-payment-note" role="status">Manual payment accounts are not configured yet. Cash on Delivery is available.</p>
-          )}
-          {form.paymentMethod !== "cod" && (
-            <div className="checkout-payment-note">
-              <p>After placing your order, you’ll see the payment details and a secure form to submit your transaction reference. Your payment remains pending until verified. Never share your PIN or OTP.</p>
+      <h1 className="mb-6">Checkout</h1>
+      <div className="grid gap-8" style={{ gridTemplateColumns: "2fr 1fr", alignItems: "start" }}>
+        {/* Checkout form */}
+        <form onSubmit={submit} className="card bg-base-100 shadow-sm border border-base-200">
+          <div className="card-body gap-4">
+            <h2 className="card-title text-lg">Delivery Information</h2>
+
+            <label className="form-control w-full">
+              <div className="label"><span className="label-text font-medium">Full Name</span></div>
+              <input className="input input-bordered w-full" value={form.fullName} onChange={(e) => update("fullName", e.target.value)} required />
+            </label>
+
+            <div className="grid grid-cols-2 gap-4">
+              <label className="form-control w-full">
+                <div className="label"><span className="label-text font-medium">Email <span className="opacity-60">(optional)</span></span></div>
+                <input className="input input-bordered w-full" type="email" value={form.email} onChange={(e) => update("email", e.target.value)} />
+              </label>
+              <label className="form-control w-full">
+                <div className="label"><span className="label-text font-medium">Phone</span></div>
+                <input className="input input-bordered w-full" value={form.phone} onChange={(e) => update("phone", e.target.value)} required />
+              </label>
             </div>
-          )}
-          <div className="checkout-coupon">
-            <label htmlFor="checkout-coupon-code">Discount code</label>
-            <div className="checkout-coupon-controls">
-              <input
-                id="checkout-coupon-code"
-                autoComplete="off"
-                maxLength={32}
-                value={couponCode}
-                onChange={(event) => {
-                  setCouponCode(event.target.value.toUpperCase());
-                  setCouponQuote(null);
-                  setCouponError("");
-                }}
-                placeholder="Enter code"
-              />
-              <button type="button" className="btn btn-secondary" onClick={applyCoupon} disabled={couponApplying || submitting || !couponCode.trim()}>
-                {couponApplying ? "Checking…" : "Apply"}
-              </button>
-              {appliedCoupon && (
-                <button
-                  type="button"
-                  className="checkout-coupon-remove"
-                  onClick={() => { setCouponCode(""); setCouponQuote(null); setCouponError(""); }}
-                  aria-label="Remove coupon"
-                >
-                  Remove
+
+            <label className="form-control w-full">
+              <div className="label"><span className="label-text font-medium">Delivery Address</span></div>
+              <textarea className="textarea textarea-bordered w-full" rows={3} value={form.address} onChange={(e) => update("address", e.target.value)} required />
+            </label>
+
+            <div className="grid grid-cols-2 gap-4">
+              <label className="form-control w-full">
+                <div className="label"><span className="label-text font-medium">District / City</span></div>
+                <input className="input input-bordered w-full" value={form.district} onChange={(e) => update("district", e.target.value)} required />
+              </label>
+              <label className="form-control w-full">
+                <div className="label"><span className="label-text font-medium">Area <span className="opacity-60">(optional)</span></span></div>
+                <input className="input input-bordered w-full" value={form.city} onChange={(e) => update("city", e.target.value)} />
+              </label>
+            </div>
+
+            <label className="form-control w-full">
+              <div className="label"><span className="label-text font-medium">Order Notes <span className="opacity-60">(optional)</span></span></div>
+              <textarea className="textarea textarea-bordered w-full" rows={2} value={form.notes} onChange={(e) => update("notes", e.target.value)} />
+            </label>
+
+            <div className="divider text-xs font-semibold tracking-widest opacity-50">PAYMENT</div>
+
+            <label className="form-control w-full">
+              <div className="label"><span className="label-text font-medium">Payment Method</span></div>
+              <select className="select select-bordered w-full" value={form.paymentMethod} onChange={(e) => update("paymentMethod", e.target.value)}>
+                <option value="cod">Cash on Delivery</option>
+                <option value="bkash" disabled={!paymentAvailability.bkash}>bKash (manual)</option>
+                <option value="nagad" disabled={!paymentAvailability.nagad}>Nagad (manual)</option>
+                <option value="bank_transfer" disabled={!paymentAvailability.bank_transfer}>Bank Transfer</option>
+              </select>
+            </label>
+
+            {paymentAvailabilityLoading && (
+              <div className="alert alert-info py-2 text-sm" role="status">
+                <span className="loading loading-spinner loading-xs" /> Loading payment methods…
+              </div>
+            )}
+            {paymentAvailabilityError && (
+              <div className="alert alert-warning py-2 text-sm" role="alert">{paymentAvailabilityError}</div>
+            )}
+            {!paymentAvailabilityLoading && !paymentAvailabilityError && !Object.values(paymentAvailability).some(Boolean) && (
+              <div className="alert alert-info py-2 text-sm" role="status">Manual payment accounts are not configured yet. Cash on Delivery is available.</div>
+            )}
+            {form.paymentMethod !== "cod" && (
+              <div className="alert alert-warning py-2 text-sm">
+                After placing your order, you&rsquo;ll see payment details and a secure form to submit your transaction reference. Never share your PIN or OTP.
+              </div>
+            )}
+
+            <div className="divider text-xs font-semibold tracking-widest opacity-50">DISCOUNT</div>
+
+            <div>
+              <label className="label" htmlFor="checkout-coupon-code"><span className="label-text font-medium">Discount code</span></label>
+              <div className="join w-full">
+                <input
+                  id="checkout-coupon-code"
+                  className="input input-bordered join-item flex-1"
+                  autoComplete="off"
+                  maxLength={32}
+                  value={couponCode}
+                  onChange={(event) => {
+                    setCouponCode(event.target.value.toUpperCase());
+                    setCouponQuote(null);
+                    setCouponError("");
+                  }}
+                  placeholder="Enter code"
+                />
+                <button type="button" className="btn btn-neutral join-item" onClick={applyCoupon} disabled={couponApplying || submitting || !couponCode.trim()}>
+                  {couponApplying ? <span className="loading loading-spinner loading-xs" /> : "Apply"}
                 </button>
+                {appliedCoupon && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost join-item text-error"
+                    onClick={() => { setCouponCode(""); setCouponQuote(null); setCouponError(""); }}
+                    aria-label="Remove coupon"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+              {couponError && <p className="text-error text-sm mt-1" role="alert">{couponError}</p>}
+              {appliedCoupon && (
+                <div className="badge badge-success gap-1 mt-2">✓ {appliedCoupon.code} — saved ৳{appliedCoupon.discount}</div>
               )}
             </div>
-            {couponError && <p className="checkout-coupon-error" role="alert">{couponError}</p>}
-            {appliedCoupon && <p className="checkout-coupon-success" role="status">{appliedCoupon.code} applied. Savings ৳{appliedCoupon.discount}.</p>}
+
+            {error && (
+              <div className="alert alert-error py-2 text-sm" role="alert">{error}</div>
+            )}
+
+            <button className="btn btn-primary w-full" type="submit" disabled={submitting || couponApplying}>
+              {submitting ? <><span className="loading loading-spinner loading-sm" /> Placing order…</> : "Place Order"}
+            </button>
           </div>
-          {error && <p style={{ color: "var(--color-danger)", marginBottom: 12 }}>{error}</p>}
-          <button className="btn btn-primary" type="submit" disabled={submitting || couponApplying} style={{ width: "100%" }}>
-            {submitting ? "Placing order..." : "Place Order"}
-          </button>
         </form>
-        <div style={{ border: "1px solid var(--color-border)", borderRadius: 8, padding: 20, height: "fit-content" }}>
-          <h2>Order Summary</h2>
-          {items.map((i) => (
-            <div key={i.productId + (i.variantSize || "")} style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: "0.9rem" }}>
-              <span>{i.name} × {i.quantity}</span>
-              <span>৳{i.price * i.quantity}</span>
+
+        {/* Order summary sidebar */}
+        <div className="card bg-base-100 shadow-sm border border-base-200 sticky top-24">
+          <div className="card-body gap-3">
+            <h2 className="card-title">Order Summary</h2>
+            <div className="divider my-0" />
+            {items.map((i) => (
+              <div key={i.productId + (i.variantSize || "")} className="flex justify-between text-sm">
+                <span className="truncate pr-2">{i.name} × {i.quantity}</span>
+                <span className="font-medium shrink-0">৳{i.price * i.quantity}</span>
+              </div>
+            ))}
+            <div className="divider my-0" />
+            <div className="flex justify-between text-sm"><span>Subtotal</span><span>৳{subtotal}</span></div>
+            {appliedCoupon && (
+              <div className="flex justify-between text-sm text-success font-medium">
+                <span>Coupon ({appliedCoupon.code})</span><span>−৳{appliedCoupon.discount}</span>
+              </div>
+            )}
+            <div className="flex justify-between text-sm">
+              <span>Delivery</span>
+              <span>{(appliedCoupon?.deliveryCharge ?? couponDelivery) === 0
+                ? <span className="badge badge-success badge-sm">Free</span>
+                : `৳${appliedCoupon?.deliveryCharge ?? couponDelivery}`}
+              </span>
             </div>
-          ))}
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12 }}><span>Subtotal</span><span>৳{subtotal}</span></div>
-          {appliedCoupon && <div className="checkout-summary-discount"><span>Coupon ({appliedCoupon.code})</span><span>−৳{appliedCoupon.discount}</span></div>}
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}><span>Delivery</span><span>{(appliedCoupon?.deliveryCharge ?? couponDelivery) === 0 ? "Free" : `৳${appliedCoupon?.deliveryCharge ?? couponDelivery}`}</span></div>
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12, fontWeight: 600, fontSize: "1.2rem" }}><span>Total</span><span>৳{appliedCoupon?.total ?? subtotal + couponDelivery}</span></div>
-          <p className="checkout-summary-note">Final prices and discounts are confirmed securely when you place the order.</p>
+            <div className="divider my-0" />
+            <div className="flex justify-between font-bold text-lg">
+              <span>Total</span>
+              <span>৳{appliedCoupon?.total ?? subtotal + couponDelivery}</span>
+            </div>
+            <p className="text-xs opacity-60">Final prices confirmed securely when you place the order.</p>
+          </div>
         </div>
       </div>
     </div>

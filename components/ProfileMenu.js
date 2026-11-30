@@ -10,7 +10,7 @@ export default function ProfileMenu() {
 
   if (status === "loading") {
     return (
-      <Link href="/account" className="btn btn-outline profile-link">
+      <Link href="/account" className="btn btn-outline btn-sm profile-link">
         Account
       </Link>
     );
@@ -18,7 +18,7 @@ export default function ProfileMenu() {
 
   if (!session?.user) {
     return (
-      <Link href="/login" className="btn btn-outline profile-link">
+      <Link href="/login" className="btn btn-outline btn-sm profile-link">
         Sign in
       </Link>
     );
@@ -36,20 +36,21 @@ export default function ProfileMenu() {
   return (
     <>
       {canAccessAdmin && (
-        <Link href="/admin" className="btn btn-outline profile-link">
+        <Link href="/admin" className="btn btn-outline btn-sm profile-link">
           Admin panel
         </Link>
       )}
-      <details className="profile-menu">
-        <summary className="profile-menu-trigger" aria-label="Open profile menu">
+      {/* DaisyUI dropdown replaces the custom <details> menu */}
+      <div className="dropdown dropdown-end">
+        <div tabIndex={0} role="button" className="profile-menu-trigger" aria-label="Open profile menu">
           {user.image ? (
             <img className="profile-avatar" src={user.image} alt="" referrerPolicy="no-referrer" />
           ) : (
             <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">{initials}</span>
           )}
           <span className="profile-menu-name">{user.name || "My account"}</span>
-        </summary>
-        <div className="profile-menu-panel">
+        </div>
+        <div tabIndex={0} className="dropdown-content profile-menu-panel z-[60] mt-3">
           <div className="profile-menu-user">
             <strong>{user.name || "ZAHIR customer"}</strong>
             <span>{user.email}</span>
@@ -57,7 +58,7 @@ export default function ProfileMenu() {
           <Link href="/account" className="profile-menu-link">View profile and orders</Link>
           <SignOutButton className="profile-menu-logout" />
         </div>
-      </details>
+      </div>
     </>
   );
 }
